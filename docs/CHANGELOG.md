@@ -1,5 +1,23 @@
 # Changelog
 
+## 2026-12-08 — Fase 1: Dashboard y CRUD
+
+- Rutas de autenticación `/(auth)/login` y `/(auth)/register` con Better Auth.
+- Layout protegido del dashboard con navegación lateral, versión móvil y menú
+  de usuario con cierre de sesión.
+- Páginas `/(dashboard)/dashboard`, `/forms` y `/settings`.
+- Panel con contadores (formularios, publicados, borradores, respuestas) y
+  actividad reciente.
+- CRUD de formularios con Server Actions: crear, renombrar, duplicar y eliminar
+  (con validación Zod y comprobación de propiedad).
+- Listado con búsqueda por título o slug, estados y acciones por tarjeta.
+- Componentes shadcn añadidos: input, label, card, dialog, alert-dialog,
+  dropdown-menu, sonner, badge, separator y skeleton.
+- Pruebas unitarias de utilidades (slug, título duplicado, esquema inicial).
+- E2E de Playwright del flujo completo + configuración `playwright.config.ts`.
+- `DATABASE_URL` ajustada a `uselibpqcompat=true&sslmode=require` para el
+  pooler de Supabase tras el certificado autofirmado de la cadena TLS.
+
 ## 2026-12-08 — Fase 0 cerrada (base de datos real)
 
 - Base de datos Prisma Postgres/Supabase conectada mediante Supavisor

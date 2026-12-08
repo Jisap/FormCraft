@@ -1,0 +1,66 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import {
+  FileText,
+  LayoutDashboard,
+  Settings,
+  type LucideIcon,
+} from "lucide-react";
+
+import { cn } from "cn";
+
+type NavItem = {
+  href: string;
+  label: string;
+  icon: LucideIcon;
+};
+
+const NAV_ITEMS: NavItem[] = [
+  { href: "/dashboard", label: "Panel", icon: LayoutDashboard },
+  { href: "/forms", label: "Formularios", icon: FileText },
+  { href: "/settings", label: "Ajustes", icon: Settings },
+];
+
+type DashboardNavProps = {
+  orientation?: "vertical" | "horizontal";
+};
+
+export function DashboardNav({ orientation = "vertical" }: DashboardNavProps) {
+  const pathname = usePathname();
+
+  return (
+    <nav
+      aria-label="Navegación principal"
+      className={cn(
+        "flex gap-1",
+        orientation === "vertical" ? "flex-col" : "flex-row overflow-x-auto",
+      )}
+    >
+      {NAV_ITEMS.map((item) => {
+        const isActive =
+          pathname === item.href || pathname.startsWith(`${item.href}/`);
+        const Icon = item.icon;
+
+        return (
+          <Link
+            key={item.href}
+            href={item.href}
+            aria-current={isActive ? "page" : undefined}
+            className={cn(
+              "flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
+              orientation === "horizontal" && "shrink-0",
+              isActive
+                ? "bg-secondary text-secondary-foreground"
+                : "text-muted-foreground hover:bg-muted hover:text-foreground",
+            )}
+          >
+            <Icon className="size-4" />
+            {item.label}
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}

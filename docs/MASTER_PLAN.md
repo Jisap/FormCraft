@@ -1,6 +1,6 @@
 # FormCraft — Plan maestro
 
-**Versión:** 1.0 · **Estado:** Fase 0 completada
+**Versión:** 1.0 · **Estado:** Fase 1 completada
 
 Aplicación web para diseñar, personalizar, publicar y gestionar formularios
 dinámicos mediante un constructor visual. Proyecto personal / portfolio,
@@ -152,7 +152,7 @@ públicos no ejecutan código ni interpretan HTML/JS de usuarios.
 | Fase | Contenido | Estado |
 | --- | --- | --- |
 | 0 | Preparación, stack, estructura, Prisma, auth, testing | Completada |
-| 1 | Dashboard y CRUD de formularios | Pendiente |
+| 1 | Dashboard y CRUD de formularios | Completada |
 | 2 | Constructor (Split Editor) | Pendiente |
 | 3 | Renderer | Pendiente |
 | 4 | Publicación y versiones | Pendiente |

@@ -1,7 +1,7 @@
 # Memoria de sesión
 
 **Fecha:** 2026-12-08
-**Estado del proyecto:** Fase 0 completada (base de datos real conectada y auth probado)
+**Estado del proyecto:** Fase 1 completada (dashboard, auth UI y CRUD de formularios)
 **Directorio:** `D:\React-Utilidades\next16-formcraft`
 
 Este archivo es la memoria de continuidad. Antes de retomar, leer también
@@ -20,7 +20,7 @@ Este archivo es la memoria de continuidad. Antes de retomar, leer también
   dnd-kit, Zustand 5, React Hook Form 7, `@hookform/resolvers` 7, Zod 4,
   `better-auth` 1.7, Recharts 3, Lucide, `@prisma/adapter-pg`, `pg`.
 - Testing: Vitest 5 + jsdom + Testing Library + `@playwright/test`
-  (navegadores de Playwright aún **no** instalados).
+  (Chromium instalado; E2E configurado en `playwright.config.ts`).
 - Prisma 7.10.1 con generador `prisma-client`, salida en `src/generated/prisma`
   (ignorada por git) y adaptador `PrismaPg`.
 - `prisma/schema.prisma` con: `User`, `Session`, `Account`, `Verification`,
@@ -29,25 +29,34 @@ Este archivo es la memoria de continuidad. Antes de retomar, leer también
   `/api/auth/[...all]` con Better Auth (email + contraseña).
 - Contrato `FormSchema` Zod en `src/lib/validations/form-schema.ts`
   (15 tipos de campo, reglas condicionales, unicidad de IDs) + 4 tests.
-- Estructura de carpetas del documento creada (incluidas rutas vacías que aún
-  no generan páginas).
+- Estructura modular `src/features/*` creada; las rutas del dashboard ya
+  generan páginas reales.
 - Docs base creadas en `docs/` y README en español.
-- Landing mínima en `src/app/page.tsx` (sin botones que lleven a rutas
-  inexistentes).
+- Landing actualizada con enlaces reales a `/login` y `/register`.
 - `.env` local creado con secreto aleatorio; `.env.example` versionable.
   `.env*` está ignorado salvo `.env.example`.
 - PostgreSQL real (Supabase, vía Supavisor session pooler) conectada y migrada;
   auth email/contraseña probado de extremo a extremo.
+- **Fase 1:**
+  - `/(auth)/login` y `/(auth)/register` con Better Auth.
+  - Layout protegido `(dashboard)` con navegación lateral/móvil y menú de
+    usuario (cerrar sesión).
+  - `/dashboard` con contadores y actividad reciente.
+  - `/forms` con búsqueda y CRUD completo (crear, renombrar, duplicar,
+    eliminar) mediante Server Actions.
+  - `/settings` con datos de la cuenta.
+  - Toasts (sonner) y diálogos de confirmación.
 
 ### Comprobaciones que pasan
 
 ```
 npm run lint       ✅
 npm run typecheck  ✅
-npm test           ✅ 4/4
+npm test           ✅ 12/12
 npm run build      ✅
 npx prisma validate ✅
 npx prisma migrate status ✅ (1 migración, esquema al día)
+npm run test:e2e   ✅ 1/1 (registro → CRUD → logout → ruta protegida)
 auth E2E (sign-up / sign-in / get-session) ✅
 ```
 
@@ -56,7 +65,8 @@ auth E2E (sign-up / sign-in / get-session) ✅
 - **Proveedor:** Supabase (proyecto `lctpxoudvfbznabqygor`).
 - **Conexión:** Supavisor **session pooler** en
   `aws-0-eu-west-1.pooler.supabase.com:5432`, usuario
-  `postgres.lctpxoudvfbznabqygor`, `?sslmode=require`.
+  `postgres.lctpxoudvfbznabqygor`,
+  `?uselibpqcompat=true&sslmode=require`.
   - La conexión directa (`db.<ref>.supabase.co`) es solo IPv6 y este equipo no
     tiene IPv6, por eso se usa el pooler.
   - El pooler de transacciones (`:6543`) queda para despliegues/serverless; en
@@ -105,13 +115,26 @@ auth E2E (sign-up / sign-in / get-session) ✅
     solos; tenerlo en cuenta en pruebas con curl.
 13. **`create-db` de Prisma quedó descartado** por una caída persistente del
     backend (Cloudflare 1016 en `/regions` y `/create`). Se usó Supabase.
+14. **Cache Components + sesión:** el layout del dashboard envuelve la lectura
+    de sesión en `<Suspense>` y las páginas que leen sesión/BD exportan
+    `instant = false`. Sin eso, Next avisa de datos sin cachear durante la
+    prerenderización. No añadir `use cache` hasta que haga falta.
+15. **TLS de Supabase:** usar `?uselibpqcompat=true&sslmode=require`. Con
+    `pg` 8.23, `sslmode=require` se trata como `verify-full` y el pooler de
+    Supabase falla con "self-signed certificate in certificate chain".
+16. **Server Actions del dashboard** (`src/features/dashboard/actions.ts`)
+    validan con Zod, llaman a `requireSession()` y filtran siempre por `ownerId`.
+    Devuelven `ActionResult` en lugar de lanzar errores al cliente.
+17. **E2E:** `playwright.config.ts` arranca `npm run dev` y usa Chromium. El
+    test crea un usuario temporal y lo elimina en `afterAll` con `pg`. Los
+    navegadores de Playwright se instalaron manualmente.
 
 ---
 
 ## 3. Bloqueo actual
 
-**Ninguno.** La Fase 0 está cerrada: base de datos conectada, migración
-aplicada y auth probado.
+**Ninguno.** La Fase 1 está cerrada: dashboard, auth UI y CRUD de formularios
+funcionando contra la base real.
 
 Notas operativas:
 
@@ -123,17 +146,17 @@ Notas operativas:
 - La contraseña de la base vive solo en `.env` (ignorado por Git). Si se rota,
   actualizar `DATABASE_URL`.
 
-## 4. Fase 1 — reglas a respetar
+## 4. Fase 2 — reglas a respetar
 
-Empezar la **Fase 1** (layout del dashboard + CRUD de formularios) según
+Empezar la **Fase 2** (constructor / Split Editor) según
 `docs/ROADMAP.md` y `docs/MASTER_PLAN.md`.
 
-- Rutas ya definidas: `/(dashboard)/dashboard`, `/(dashboard)/forms`,
-  `/(dashboard)/settings`.
-- Módulos en `src/features/dashboard`, UI compartida en
-  `src/components/layout` y `src/components/shared`.
-- No implementar Builder/Renderer/Publicación todavía.
-- Server Actions para operaciones internas; validar siempre en servidor.
+- Ruta `/editor/[formId]`; el estado de edición vive en Zustand y no debe
+  confundirse con el esquema persistido.
+- Registro centralizado de tipos de campo; no dispersar condicionales por tipo.
+- No implementar Renderer/Publicación/Respuestas todavía.
+- Guardado con Server Actions, validación Zod en servidor y control de
+  concurrencia.
 - Añadir tests de la lógica nueva y actualizar `docs/CHANGELOG.md`.
 
 ---
@@ -147,11 +170,16 @@ Empezar la **Fase 1** (layout del dashboard + CRUD de formularios) según
 | `prisma7.config.ts` | Config del CLI de Prisma |
 | `src/lib/prisma.ts` | Cliente Prisma singleton con adapter PG |
 | `src/lib/auth.ts` | Config de Better Auth |
+| `src/lib/auth-server.ts` | Sesión en servidor (`requireSession`) |
+| `src/features/dashboard/actions.ts` | Server Actions del CRUD |
+| `src/features/dashboard/lib.ts` | Slug, esquema inicial y utilidades |
+| `src/app/(dashboard)/layout.tsx` | Layout protegido + Suspense |
 | `src/lib/validations/form-schema.ts` | Contrato Builder ↔ Renderer |
-| `src/app/page.tsx` | Landing provisional |
+| `src/app/page.tsx` | Landing con acceso a login/registro |
 | `src/app/api/auth/[...all]/route.ts` | Handler de auth |
 | `components.json` | Config de shadcn (Radix) |
 | `next.config.ts` | `cacheComponents` + Turbopack + Tailwind |
+| `playwright.config.ts` | Config E2E (arranca `npm run dev`) |
 | `docs/MASTER_PLAN.md` | Documento maestro condensado |
 
 ## 6. Comandos
@@ -160,6 +188,7 @@ Empezar la **Fase 1** (layout del dashboard + CRUD de formularios) según
 npm run dev            # desarrollo
 npm run build          # prisma generate + build
 npm test               # unitarias
+npm run test:e2e       # E2E (Chromium; arranca el dev server)
 npm run typecheck
 npm run lint
 npm run db:generate
@@ -168,14 +197,18 @@ npm run db:migrate
 npm run db:push
 npm run db:studio
 npx prisma migrate status          # comprobar migraciones aplicadas
-npx playwright install chromium   # antes del primer E2E
+npx playwright install chromium   # ya instalado; repetir si cambia de equipo
 ```
 
 ## 7. Estado de Git
 
-El repositorio está inicializado en la rama `main`, con remoto `origin` y un
-commit inicial (`073ecce Init Setup`). El `.env` real no se versiona; solo
-`.env.example`. Al cerrar la Fase 0 quedan pendientes de commit:
+El repositorio está inicializado en la rama `main`, con remoto `origin`.
+Commits relevantes:
 
-- `docs/CHANGELOG.md`, `docs/HANDOFF.md`, `docs/ROADMAP.md`.
-- `prisma/migrations/` (la migración inicial **sí** debe versionarse).
+- `073ecce Init Setup`
+- `6aa56c4 Fase 0: conectar PostgreSQL (Supabase) y migracion inicial`
+
+Al cerrar la Fase 1 quedan pendientes de commit los cambios del dashboard, los
+componentes shadcn nuevos, `playwright.config.ts`, tests y documentación. El
+`.env` real no se versiona; solo `.env.example`. `prisma/migrations/` sí debe
+versionarse.

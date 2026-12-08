@@ -14,12 +14,12 @@
 - [x] Conectar una base de datos real y ejecutar la primera migración.
 - [x] Probar registro/login de extremo a extremo (requiere base de datos).
 
-## Fase 1 — Dashboard
+## Fase 1 — Dashboard ✅
 
-- [ ] Layout principal y navegación.
-- [ ] Listado de formularios.
-- [ ] Crear, renombrar, duplicar y eliminar.
-- [ ] Criterio: CRUD funcional de formularios.
+- [x] Layout principal y navegación.
+- [x] Listado de formularios.
+- [x] Crear, renombrar, duplicar y eliminar.
+- [x] Criterio: CRUD funcional de formularios.
 
 ## Fase 2 — Constructor
 

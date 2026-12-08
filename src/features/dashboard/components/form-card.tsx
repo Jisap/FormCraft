@@ -1,0 +1,128 @@
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { Copy, MoreHorizontal, Pencil, Trash2 } from "lucide-react";
+import { toast } from "sonner";
+
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardAction,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { duplicateForm } from "@/features/dashboard/actions";
+import { DeleteFormDialog } from "@/features/dashboard/components/delete-form-dialog";
+import { RenameFormDialog } from "@/features/dashboard/components/rename-form-dialog";
+import { formatDate } from "@/features/dashboard/lib";
+import { FORM_STATUS_META } from "@/features/dashboard/status";
+import type { FormSummary } from "@/features/dashboard/types";
+
+type FormCardProps = {
+  form: FormSummary;
+};
+
+export function FormCard({ form }: FormCardProps) {
+  const router = useRouter();
+  const [renameOpen, setRenameOpen] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const [duplicating, setDuplicating] = useState(false);
+  const status = FORM_STATUS_META[form.status];
+
+  async function handleDuplicate() {
+    setDuplicating(true);
+    const result = await duplicateForm({ id: form.id });
+
+    if (!result.ok) {
+      toast.error(result.error);
+      setDuplicating(false);
+      return;
+    }
+
+    toast.success("Formulario duplicado.");
+    setDuplicating(false);
+    router.refresh();
+  }
+
+  return (
+    <Card className="h-full">
+      <CardHeader>
+        <CardTitle className="truncate text-base">{form.title}</CardTitle>
+        <CardDescription className="line-clamp-2 min-h-10">
+          {form.description?.trim() || "Sin descripción."}
+        </CardDescription>
+        <CardAction>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                aria-label={`Acciones de ${form.title}`}
+                disabled={duplicating}
+              >
+                <MoreHorizontal className="size-4" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-44">
+              <DropdownMenuItem onSelect={() => setRenameOpen(true)}>
+                <Pencil className="size-4" />
+                Renombrar
+              </DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => void handleDuplicate()}>
+                <Copy className="size-4" />
+                Duplicar
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem
+                variant="destructive"
+                onSelect={() => setDeleteOpen(true)}
+              >
+                <Trash2 className="size-4" />
+                Eliminar
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </CardAction>
+      </CardHeader>
+
+      <CardContent className="mt-auto flex flex-col gap-3">
+        <div className="flex items-center justify-between gap-2">
+          <Badge variant={status.variant}>{status.label}</Badge>
+          <span className="truncate text-xs text-muted-foreground">
+            /{form.slug}
+          </span>
+        </div>
+        <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
+          <span>
+            {form.responseCount} respuesta{form.responseCount === 1 ? "" : "s"}
+          </span>
+          <span>{formatDate(form.updatedAt)}</span>
+        </div>
+      </CardContent>
+
+      <RenameFormDialog
+        formId={form.id}
+        currentTitle={form.title}
+        open={renameOpen}
+        onOpenChange={setRenameOpen}
+      />
+      <DeleteFormDialog
+        formId={form.id}
+        formTitle={form.title}
+        open={deleteOpen}
+        onOpenChange={setDeleteOpen}
+      />
+    </Card>
+  );
+}
