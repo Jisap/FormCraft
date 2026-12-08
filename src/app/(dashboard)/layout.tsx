@@ -63,5 +63,9 @@ async function AuthenticatedShell({ children }: { children: React.ReactNode }) {
   // Al obtener el `user` aquí y pasarlo como prop, evitamos que los componentes 
   // hijos (como el Header o el Sidebar) tengan que volver a pedir esta información, 
   // eliminando peticiones redundantes y "waterfalls" de datos.
-  return <DashboardShell user={user}>{children}</DashboardShell>;
+  return (
+    <DashboardShell user={user}>
+      {children}
+    </DashboardShell>
+  )
 }
