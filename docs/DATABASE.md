@@ -3,6 +3,22 @@
 PostgreSQL + Prisma 7. Esquema en `prisma/schema.prisma`. La URL se define en
 `prisma7.config.ts` a partir de `DATABASE_URL`.
 
+## Conexión (Supabase)
+
+El proyecto usa Supabase con **Supavisor session pooler**, porque la conexión
+directa (`db.<ref>.supabase.co`) es solo IPv6:
+
+```
+postgresql://postgres.<ref>:<password>@aws-0-<region>.pooler.supabase.com:5432/postgres?sslmode=require
+```
+
+- `:5432` (session) → desarrollo y migraciones.
+- `:6543` (transaction) → aplicaciones serverless; añadir
+  `?pgbouncer=true&connection_limit=1` y usar una URL directa aparte para
+  migraciones.
+- La contraseña solo vive en `.env`; nunca en el repositorio.
+- Migración inicial aplicada: `prisma/migrations/20261208154419_init`.
+
 ## Entidades
 
 ### User

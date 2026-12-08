@@ -1,7 +1,7 @@
 # Memoria de sesión
 
 **Fecha:** 2026-12-08
-**Estado del proyecto:** Fase 0 completada (falta conectar base de datos real)
+**Estado del proyecto:** Fase 0 completada (base de datos real conectada y auth probado)
 **Directorio:** `D:\React-Utilidades\next16-formcraft`
 
 Este archivo es la memoria de continuidad. Antes de retomar, leer también
@@ -36,6 +36,8 @@ Este archivo es la memoria de continuidad. Antes de retomar, leer también
   inexistentes).
 - `.env` local creado con secreto aleatorio; `.env.example` versionable.
   `.env*` está ignorado salvo `.env.example`.
+- PostgreSQL real (Supabase, vía Supavisor session pooler) conectada y migrada;
+  auth email/contraseña probado de extremo a extremo.
 
 ### Comprobaciones que pasan
 
@@ -45,7 +47,24 @@ npm run typecheck  ✅
 npm test           ✅ 4/4
 npm run build      ✅
 npx prisma validate ✅
+npx prisma migrate status ✅ (1 migración, esquema al día)
+auth E2E (sign-up / sign-in / get-session) ✅
 ```
+
+### Base de datos
+
+- **Proveedor:** Supabase (proyecto `lctpxoudvfbznabqygor`).
+- **Conexión:** Supavisor **session pooler** en
+  `aws-0-eu-west-1.pooler.supabase.com:5432`, usuario
+  `postgres.lctpxoudvfbznabqygor`, `?sslmode=require`.
+  - La conexión directa (`db.<ref>.supabase.co`) es solo IPv6 y este equipo no
+    tiene IPv6, por eso se usa el pooler.
+  - El pooler de transacciones (`:6543`) queda para despliegues/serverless; en
+    local se usa el de sesión (`:5432`) porque soporta migraciones.
+- **Migración:** `prisma/migrations/20261208154419_init` aplicada.
+- **Auth:** registro, login y sesión probados con curl contra `next dev`;
+  el usuario de prueba se borró al terminar. Better Auth exige cabecera
+  `Origin` en las peticiones de escritura (si falta devuelve 403).
 
 ---
 
@@ -76,39 +95,38 @@ npx prisma validate ✅
 10. **Vulnerabilidad conocida:** `npm audit` reporta 1 high en la cadena de
     desarrollo de `prisma` (`effect`, ReDoS en `Schema.TemplateLiteral`). No
     afecta al runtime. Se resolverá al subir Prisma; no aplicar `--force`.
+11. **Supabase exige pooler en este equipo.** La conexión directa
+    `db.<ref>.supabase.co` es solo IPv6 y aquí no hay IPv6 global; usar
+    Supavisor (`aws-0-eu-west-1.pooler.supabase.com:5432`,
+    `?sslmode=require`). El puerto `6543` (transaction pooler) no sirve para
+    `prisma migrate dev`.
+12. **Better Auth CSRF:** las peticiones de escritura sin cabecera `Origin`
+    devuelven `403 MISSING_OR_NULL_ORIGIN`. Los clientes del navegador la envían
+    solos; tenerlo en cuenta en pruebas con curl.
+13. **`create-db` de Prisma quedó descartado** por una caída persistente del
+    backend (Cloudflare 1016 en `/regions` y `/create`). Se usó Supabase.
 
 ---
 
-## 3. Lo que falta / bloqueo actual
+## 3. Bloqueo actual
 
-**No hay base de datos conectada.** `.env` apunta a
-`postgresql://postgres:postgres@localhost:5432/formcraft`, que probablemente no
-existe todavía. Por eso:
+**Ninguno.** La Fase 0 está cerrada: base de datos conectada, migración
+aplicada y auth probado.
 
-- No se ha ejecutado ninguna migración (no hay `prisma/migrations`).
-- El registro/login de Better Auth aún no se ha probado de extremo a extremo.
-- Fase 0 queda "completada" salvo el criterio de aceptación de auth funcional.
+Notas operativas:
 
-### Para desbloquear
+- El proyecto Supabase es gratuito; si se pausa por inactividad, la primera
+  conexión puede tardar o fallar hasta reanudarlo desde el panel.
+- Para producción/serverless, valorar cambiar `DATABASE_URL` al pooler de
+  transacciones (`:6543`) con `?pgbouncer=true&connection_limit=1` y usar una
+  `DIRECT_URL` para migraciones. En local no es necesario.
+- La contraseña de la base vive solo en `.env` (ignorado por Git). Si se rota,
+  actualizar `DATABASE_URL`.
 
-1. Crear una PostgreSQL (local, Docker o gestionada).
-2. Actualizar `DATABASE_URL` en `.env`.
-3. `npm run db:migrate -- --name init` (o `npm run db:push`).
-4. Probar `/api/auth/sign-up/email` y `/api/auth/sign-in/email`, o crear la
-   pantalla de login de Fase 1.
-5. Marcar en `docs/ROADMAP.md` las dos casillas pendientes de Fase 0.
+## 4. Fase 1 — reglas a respetar
 
----
-
-## 4. Siguiente paso recomendado
-
-Antes de la Fase 1, decidir con el usuario:
-
-- **Opción A:** conectar PostgreSQL y cerrar Fase 0 (auth real).
-- **Opción B:** empezar Fase 1 (layout del dashboard + CRUD) y conectar la BD
-  en paralelo.
-
-Si se empieza Fase 1, respetar:
+Empezar la **Fase 1** (layout del dashboard + CRUD de formularios) según
+`docs/ROADMAP.md` y `docs/MASTER_PLAN.md`.
 
 - Rutas ya definidas: `/(dashboard)/dashboard`, `/(dashboard)/forms`,
   `/(dashboard)/settings`.
@@ -125,6 +143,7 @@ Si se empieza Fase 1, respetar:
 | Archivo | Contenido |
 | --- | --- |
 | `prisma/schema.prisma` | Modelo de datos completo |
+| `prisma/migrations/20261208154419_init` | Migración inicial aplicada |
 | `prisma7.config.ts` | Config del CLI de Prisma |
 | `src/lib/prisma.ts` | Cliente Prisma singleton con adapter PG |
 | `src/lib/auth.ts` | Config de Better Auth |
@@ -148,11 +167,15 @@ npm run db:validate
 npm run db:migrate
 npm run db:push
 npm run db:studio
+npx prisma migrate status          # comprobar migraciones aplicadas
 npx playwright install chromium   # antes del primer E2E
 ```
 
 ## 7. Estado de Git
 
-El repositorio **no está inicializado** (el scaffold se creó con `--disable-git`
-y no se ha hecho `git init`). Pendiente de decisión del usuario: inicializar
-Git y hacer el primer commit.
+El repositorio está inicializado en la rama `main`, con remoto `origin` y un
+commit inicial (`073ecce Init Setup`). El `.env` real no se versiona; solo
+`.env.example`. Al cerrar la Fase 0 quedan pendientes de commit:
+
+- `docs/CHANGELOG.md`, `docs/HANDOFF.md`, `docs/ROADMAP.md`.
+- `prisma/migrations/` (la migración inicial **sí** debe versionarse).

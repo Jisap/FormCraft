@@ -30,7 +30,9 @@ cp .env.example .env   # en Windows: Copy-Item .env.example .env
 ```
 
 Edita `.env` con tu `DATABASE_URL` y un `BETTER_AUTH_SECRET` propio
-(`openssl rand -base64 32`).
+(`openssl rand -base64 32`). El proyecto usa Supabase con el **session pooler**
+(`:5432`) y `?sslmode=require`; la conexión directa de Supabase es solo IPv6.
+Detalles en `docs/DATABASE.md`.
 
 ```bash
 npm run db:generate    # genera el cliente Prisma

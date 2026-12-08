@@ -11,8 +11,8 @@
 - [x] Crear estructura modular.
 - [x] Configurar Vitest + Testing Library + Playwright.
 - [x] Documentación base y contrato `FormSchema`.
-- [ ] Conectar una base de datos real y ejecutar la primera migración.
-- [ ] Probar registro/login de extremo a extremo (requiere base de datos).
+- [x] Conectar una base de datos real y ejecutar la primera migración.
+- [x] Probar registro/login de extremo a extremo (requiere base de datos).
 
 ## Fase 1 — Dashboard
 
