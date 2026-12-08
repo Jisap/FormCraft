@@ -1,0 +1,167 @@
+// FormCraft — esquema de base de datos
+// Documentación: docs/DATABASE.md
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum FormStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+// ---------------------------------------------------------------------------
+// Better Auth (user, session, account, verification)
+// ---------------------------------------------------------------------------
+
+model User {
+  id            String   @id
+  name          String
+  email         String   @unique
+  emailVerified Boolean  @default(false)
+  image         String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  sessions Session[]
+  accounts Account[]
+  forms    Form[]
+  media    Media[]
+}
+
+model Session {
+  id        String   @id
+  expiresAt DateTime
+  token     String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  ipAddress String?
+  userAgent String?
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+}
+
+// ---------------------------------------------------------------------------
+// FormCraft
+// ---------------------------------------------------------------------------
+
+model Form {
+  id          String     @id @default(cuid())
+  title       String
+  description String?
+  slug        String     @unique
+  status      FormStatus @default(DRAFT)
+  ownerId     String
+
+  /// Borrador editable. Solo las versiones publicadas son inmutables.
+  draftSchema Json?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  owner     User           @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  versions  FormVersion[]
+  responses FormResponse[]
+  visits    FormVisit[]
+
+  @@index([ownerId])
+  @@index([slug])
+}
+
+model FormVersion {
+  id          String   @id @default(cuid())
+  formId      String
+  version     Int
+  schema      Json
+  publishedAt DateTime @default(now())
+  createdAt   DateTime @default(now())
+
+  form      Form           @relation(fields: [formId], references: [id], onDelete: Cascade)
+  responses FormResponse[]
+  visits    FormVisit[]
+
+  @@unique([formId, version])
+  @@index([formId])
+}
+
+model FormResponse {
+  id            String   @id @default(cuid())
+  formId        String
+  formVersionId String
+  answers       Json
+  metadata      Json?
+  submittedAt   DateTime @default(now())
+
+  form        Form        @relation(fields: [formId], references: [id], onDelete: Cascade)
+  formVersion FormVersion @relation(fields: [formVersionId], references: [id], onDelete: Restrict)
+
+  @@index([formId, submittedAt])
+  @@index([formVersionId])
+}
+
+model FormVisit {
+  id            String   @id @default(cuid())
+  formId        String
+  formVersionId String?
+  metadata      Json?
+  visitedAt     DateTime @default(now())
+
+  form        Form         @relation(fields: [formId], references: [id], onDelete: Cascade)
+  formVersion FormVersion? @relation(fields: [formVersionId], references: [id], onDelete: SetNull)
+
+  @@index([formId, visitedAt])
+  @@index([formVersionId])
+}
+
+model Media {
+  id        String   @id @default(cuid())
+  ownerId   String
+  fileName  String
+  fileUrl   String
+  mimeType  String
+  size      Int
+  createdAt DateTime @default(now())
+
+  owner User @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+
+  @@index([ownerId])
+}
