@@ -1,10 +1,17 @@
-﻿import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
+﻿"use client";
+
+import { useState } from "react";
+import { Plus } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { FORM_STATUS_META } from "@/features/dashboard/status";
+import { addFieldToSchema, removeFieldFromSchema } from "@/features/builder/schema-ops";
+import { countSchemaFields, getFieldCategories, getFieldDefinition } from "@/features/builder/registry";
 import type { EditorForm } from "@/features/builder/queries";
+import type { FieldType, FormSchema } from "@/lib/validations/form-schema";
+import { FORM_STATUS_META } from "@/features/dashboard/status";
+import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
 
 type BuilderShellProps = {
   form: EditorForm;
@@ -14,11 +21,25 @@ const PANEL_CLASS =
   "flex min-h-[320px] flex-col rounded-xl border bg-card text-card-foreground";
 
 export function BuilderShell({ form }: BuilderShellProps) {
+  const [schema, setSchema] = useState<FormSchema>(form.schema);
+  const [selectedFieldId, setSelectedFieldId] = useState<string | null>(null);
   const status = FORM_STATUS_META[form.status];
-  const fieldCount = form.schema.pages.reduce(
-    (count, page) => count + page.fields.length,
-    0,
-  );
+  const categories = getFieldCategories();
+  const fieldCount = countSchemaFields(schema);
+  const selectedField =
+    schema.pages.flatMap((page) => page.fields).find((field) => field.id === selectedFieldId) ?? null;
+  const selectedDefinition = selectedField ? getFieldDefinition(selectedField.type) : null;
+
+  function handleAddField(type: FieldType) {
+    const result = addFieldToSchema(schema, type);
+    setSchema(result.schema);
+    setSelectedFieldId(result.createdFieldId);
+  }
+
+  function handleRemoveField(fieldId: string) {
+    setSchema((current) => removeFieldFromSchema(current, fieldId));
+    setSelectedFieldId((current) => (current === fieldId ? null : current));
+  }
 
   return (
     <div className="flex flex-col gap-4">
@@ -33,9 +54,7 @@ export function BuilderShell({ form }: BuilderShellProps) {
             <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
               Editor de formulario
             </p>
-            <h1 className="truncate text-xl font-semibold tracking-tight">
-              {form.title}
-            </h1>
+            <h1 className="truncate text-xl font-semibold tracking-tight">{form.title}</h1>
             <p className="truncate text-sm text-muted-foreground">/{form.slug}</p>
           </div>
         </div>
@@ -51,28 +70,39 @@ export function BuilderShell({ form }: BuilderShellProps) {
         <section className={PANEL_CLASS} aria-label="Campos">
           <div className="border-b px-4 py-3">
             <h2 className="text-sm font-semibold">Campos</h2>
-            <p className="text-xs text-muted-foreground">
-              Catálogo y estructura del formulario.
-            </p>
+            <p className="text-xs text-muted-foreground">Añade campos al borrador.</p>
           </div>
-          <div className="flex flex-1 flex-col gap-3 p-4 text-sm text-muted-foreground">
-            <p>El catálogo de campos se añadirá en el siguiente paso.</p>
-            <div className="rounded-lg border border-dashed p-3">
-              <p className="font-medium text-foreground">Páginas</p>
-              <p className="mt-1 text-xs">
-                {form.schema.pages.length} página
-                {form.schema.pages.length === 1 ? "" : "s"} en el borrador.
-              </p>
-            </div>
+          <div className="flex flex-1 flex-col gap-4 overflow-auto p-4">
+            {categories.map((category) => (
+              <div key={category.category} className="flex flex-col gap-2">
+                <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                  {category.label}
+                </p>
+                <div className="flex flex-col gap-2">
+                  {category.items.map((item) => (
+                    <button
+                      key={item.type}
+                      type="button"
+                      onClick={() => handleAddField(item.type)}
+                      className="flex items-start justify-between gap-3 rounded-lg border bg-background px-3 py-2 text-left hover:bg-muted/50"
+                    >
+                      <span className="min-w-0">
+                        <span className="block text-sm font-medium">{item.label}</span>
+                        <span className="block text-xs text-muted-foreground">{item.description}</span>
+                      </span>
+                      <Plus className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ))}
           </div>
         </section>
 
         <section className={PANEL_CLASS} aria-label="Lienzo">
           <div className="border-b px-4 py-3">
             <h2 className="text-sm font-semibold">Lienzo</h2>
-            <p className="text-xs text-muted-foreground">
-              Previsualización de la estructura del formulario.
-            </p>
+            <p className="text-xs text-muted-foreground">Estructura actual del borrador.</p>
           </div>
           <div className="flex flex-1 flex-col gap-3 p-4">
             {fieldCount === 0 ? (
@@ -80,25 +110,34 @@ export function BuilderShell({ form }: BuilderShellProps) {
                 <div>
                   <p className="font-medium">Empieza añadiendo un campo</p>
                   <p className="mt-1 text-sm text-muted-foreground">
-                    Aquí verás los campos del formulario a medida que los
-                    construyas.
+                    Selecciona un tipo en el panel izquierdo.
                   </p>
                 </div>
               </div>
             ) : (
               <ul className="flex flex-col gap-2">
-                {form.schema.pages.flatMap((page) =>
-                  page.fields.map((field) => (
-                    <li
-                      key={field.id}
-                      className="rounded-lg border bg-background px-3 py-2"
-                    >
-                      <p className="text-sm font-medium">{field.label}</p>
-                      <p className="text-xs text-muted-foreground">
-                        {field.type}
-                      </p>
-                    </li>
-                  )),
+                {schema.pages.flatMap((page) =>
+                  page.fields.map((field) => {
+                    const definition = getFieldDefinition(field.type);
+                    const selected = field.id === selectedFieldId;
+                    return (
+                      <li key={field.id}>
+                        <button
+                          type="button"
+                          onClick={() => setSelectedFieldId(field.id)}
+                          className={`flex w-full items-start justify-between gap-3 rounded-lg border px-3 py-2 text-left ${
+                            selected ? "border-primary bg-primary/5" : "bg-background hover:bg-muted/50"
+                          }`}
+                        >
+                          <span className="min-w-0">
+                            <span className="block truncate text-sm font-medium">{field.label}</span>
+                            <span className="block text-xs text-muted-foreground">{definition.label}</span>
+                          </span>
+                          <span className="text-xs text-muted-foreground">{field.required ? "Obligatorio" : ""}</span>
+                        </button>
+                      </li>
+                    );
+                  }),
                 )}
               </ul>
             )}
@@ -108,12 +147,39 @@ export function BuilderShell({ form }: BuilderShellProps) {
         <section className={PANEL_CLASS} aria-label="Propiedades">
           <div className="border-b px-4 py-3">
             <h2 className="text-sm font-semibold">Propiedades</h2>
-            <p className="text-xs text-muted-foreground">
-              Configura el campo seleccionado.
-            </p>
+            <p className="text-xs text-muted-foreground">Configura el campo seleccionado.</p>
           </div>
-          <div className="flex flex-1 items-center justify-center p-4 text-center text-sm text-muted-foreground">
-            <p>Selecciona un campo para editar sus propiedades.</p>
+          <div className="flex flex-1 flex-col gap-4 p-4">
+            {selectedField && selectedDefinition ? (
+              <>
+                <div>
+                  <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Tipo</p>
+                  <p className="mt-1 text-sm font-medium">{selectedDefinition.label}</p>
+                </div>
+                <div>
+                  <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Etiqueta</p>
+                  <p className="mt-1 text-sm">{selectedField.label}</p>
+                </div>
+                <div>
+                  <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Identificador</p>
+                  <p className="mt-1 break-all font-mono text-xs text-muted-foreground">{selectedField.id}</p>
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  La edición de propiedades y el guardado se añadirán en los siguientes pasos.
+                </p>
+                <Button
+                  variant="destructive"
+                  size="sm"
+                  onClick={() => handleRemoveField(selectedField.id)}
+                >
+                  Eliminar campo
+                </Button>
+              </>
+            ) : (
+              <div className="flex flex-1 items-center justify-center text-center text-sm text-muted-foreground">
+                <p>Selecciona un campo para ver sus propiedades.</p>
+              </div>
+            )}
           </div>
         </section>
       </div>
