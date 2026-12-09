@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Copy, MoreHorizontal, Pencil, Trash2 } from "lucide-react";
+import { Copy, MoreHorizontal, Pencil, SquarePen, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
@@ -58,7 +59,14 @@ export function FormCard({ form }: FormCardProps) {
   return (
     <Card className="h-full">
       <CardHeader>
-        <CardTitle className="truncate text-base">{form.title}</CardTitle>
+        <CardTitle className="truncate text-base">
+          <Link
+            href={`/editor/${form.id}`}
+            className="hover:underline focus-visible:underline focus-visible:outline-none"
+          >
+            {form.title}
+          </Link>
+        </CardTitle>
         <CardDescription className="line-clamp-2 min-h-10">
           {form.description?.trim() || "Sin descripción."}
         </CardDescription>
@@ -75,6 +83,13 @@ export function FormCard({ form }: FormCardProps) {
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-44">
+              <DropdownMenuItem asChild>
+                <Link href={`/editor/${form.id}`}>
+                  <SquarePen className="size-4" />
+                  Editar
+                </Link>
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
               <DropdownMenuItem onSelect={() => setRenameOpen(true)}>
                 <Pencil className="size-4" />
                 Renombrar
