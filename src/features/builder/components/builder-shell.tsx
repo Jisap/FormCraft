@@ -1,17 +1,22 @@
 ﻿"use client";
 
 import { useState } from "react";
-import { Plus } from "lucide-react";
+import Link from "next/link";
+import { ArrowLeft, Plus } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { addFieldToSchema, removeFieldFromSchema } from "@/features/builder/schema-ops";
-import { countSchemaFields, getFieldCategories, getFieldDefinition } from "@/features/builder/registry";
-import type { EditorForm } from "@/features/builder/queries";
-import type { FieldType, FormSchema } from "@/lib/validations/form-schema";
 import { FORM_STATUS_META } from "@/features/dashboard/status";
-import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
+import { FieldPropertiesPanel } from "@/features/builder/components/field-properties-panel";
+import type { EditorForm } from "@/features/builder/queries";
+import { countSchemaFields, getFieldCategories, getFieldDefinition } from "@/features/builder/registry";
+import {
+  addFieldToSchema,
+  removeFieldFromSchema,
+  updateFieldInSchema,
+  type FieldPatch,
+} from "@/features/builder/schema-ops";
+import type { FieldType, FormSchema } from "@/lib/validations/form-schema";
 
 type BuilderShellProps = {
   form: EditorForm;
@@ -28,7 +33,6 @@ export function BuilderShell({ form }: BuilderShellProps) {
   const fieldCount = countSchemaFields(schema);
   const selectedField =
     schema.pages.flatMap((page) => page.fields).find((field) => field.id === selectedFieldId) ?? null;
-  const selectedDefinition = selectedField ? getFieldDefinition(selectedField.type) : null;
 
   function handleAddField(type: FieldType) {
     const result = addFieldToSchema(schema, type);
@@ -39,6 +43,10 @@ export function BuilderShell({ form }: BuilderShellProps) {
   function handleRemoveField(fieldId: string) {
     setSchema((current) => removeFieldFromSchema(current, fieldId));
     setSelectedFieldId((current) => (current === fieldId ? null : current));
+  }
+
+  function handleChangeField(fieldId: string, patch: FieldPatch) {
+    setSchema((current) => updateFieldInSchema(current, fieldId, patch));
   }
 
   return (
@@ -149,38 +157,11 @@ export function BuilderShell({ form }: BuilderShellProps) {
             <h2 className="text-sm font-semibold">Propiedades</h2>
             <p className="text-xs text-muted-foreground">Configura el campo seleccionado.</p>
           </div>
-          <div className="flex flex-1 flex-col gap-4 p-4">
-            {selectedField && selectedDefinition ? (
-              <>
-                <div>
-                  <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Tipo</p>
-                  <p className="mt-1 text-sm font-medium">{selectedDefinition.label}</p>
-                </div>
-                <div>
-                  <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Etiqueta</p>
-                  <p className="mt-1 text-sm">{selectedField.label}</p>
-                </div>
-                <div>
-                  <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Identificador</p>
-                  <p className="mt-1 break-all font-mono text-xs text-muted-foreground">{selectedField.id}</p>
-                </div>
-                <p className="text-xs text-muted-foreground">
-                  La edición de propiedades y el guardado se añadirán en los siguientes pasos.
-                </p>
-                <Button
-                  variant="destructive"
-                  size="sm"
-                  onClick={() => handleRemoveField(selectedField.id)}
-                >
-                  Eliminar campo
-                </Button>
-              </>
-            ) : (
-              <div className="flex flex-1 items-center justify-center text-center text-sm text-muted-foreground">
-                <p>Selecciona un campo para ver sus propiedades.</p>
-              </div>
-            )}
-          </div>
+          <FieldPropertiesPanel
+            field={selectedField}
+            onChange={handleChangeField}
+            onRemove={handleRemoveField}
+          />
         </section>
       </div>
     </div>

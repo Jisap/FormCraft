@@ -2,7 +2,12 @@
 
 import { formSchema } from "@/lib/validations/form-schema";
 import { createField, getFieldCategories, getFieldDefinition } from "@/features/builder/registry";
-import { addFieldToSchema, removeFieldFromSchema } from "@/features/builder/schema-ops";
+import {
+  addFieldToSchema,
+  createOption,
+  removeFieldFromSchema,
+  updateFieldInSchema,
+} from "@/features/builder/schema-ops";
 
 const baseSchema = formSchema.parse({
   schemaVersion: 1,
@@ -37,5 +42,33 @@ describe("builder schema ops", () => {
     const { schema, createdFieldId } = addFieldToSchema(baseSchema, "email");
     const next = removeFieldFromSchema(schema, createdFieldId);
     expect(next.pages[0]?.fields).toHaveLength(0);
+  });
+
+  it("actualiza propiedades del campo", () => {
+    const { schema, createdFieldId } = addFieldToSchema(baseSchema, "text");
+    const next = updateFieldInSchema(schema, createdFieldId, {
+      label: "Nombre completo",
+      required: true,
+      placeholder: "Tu nombre",
+      description: "Como figura en el DNI",
+    });
+
+    const field = next.pages[0]?.fields[0];
+    expect(field?.label).toBe("Nombre completo");
+    expect(field?.required).toBe(true);
+    expect(field?.settings.placeholder).toBe("Tu nombre");
+    expect(field?.description).toBe("Como figura en el DNI");
+    expect(formSchema.safeParse(next).success).toBe(true);
+  });
+
+  it("actualiza opciones de un campo de selección", () => {
+    const { schema, createdFieldId } = addFieldToSchema(baseSchema, "select");
+    const option = createOption("Rojo");
+    const next = updateFieldInSchema(schema, createdFieldId, { options: [option] });
+
+    const field = next.pages[0]?.fields[0];
+    expect(field?.options).toHaveLength(1);
+    expect(field?.options?.[0]?.label).toBe("Rojo");
+    expect(formSchema.safeParse(next).success).toBe(true);
   });
 });
