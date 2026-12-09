@@ -1,8 +1,8 @@
 ﻿"use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
-import { ArrowLeft, Plus } from "lucide-react";
+import { ArrowLeft, Check, Loader2, Plus } from "lucide-react";
 import {
   DndContext,
   KeyboardSensor,
@@ -17,10 +17,12 @@ import {
   sortableKeyboardCoordinates,
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
+import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { FORM_STATUS_META } from "@/features/dashboard/status";
+import { saveDraftSchema } from "@/features/builder/actions";
 import { FieldPropertiesPanel } from "@/features/builder/components/field-properties-panel";
 import { SortableFieldRow } from "@/features/builder/components/sortable-field-row";
 import type { EditorForm } from "@/features/builder/queries";
@@ -38,12 +40,19 @@ type BuilderShellProps = {
   form: EditorForm;
 };
 
+type SaveState = "idle" | "dirty" | "saving" | "saved" | "error";
+
 const PANEL_CLASS =
   "flex min-h-[320px] flex-col rounded-xl border bg-card text-card-foreground";
 
 export function BuilderShell({ form }: BuilderShellProps) {
   const [schema, setSchema] = useState<FormSchema>(form.schema);
   const [selectedFieldId, setSelectedFieldId] = useState<string | null>(null);
+  const [saveState, setSaveState] = useState<SaveState>("idle");
+  const [isPending, startTransition] = useTransition();
+  const lastSavedRef = useRef<string>(JSON.stringify(form.schema));
+  const schemaRef = useRef(schema);
+
   const status = FORM_STATUS_META[form.status];
   const categories = getFieldCategories();
   const fieldCount = countSchemaFields(schema);
@@ -56,28 +65,82 @@ export function BuilderShell({ form }: BuilderShellProps) {
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
   );
 
+  useEffect(() => {
+    schemaRef.current = schema;
+  }, [schema]);
+
+  function markDirty(next: FormSchema) {
+    setSchema(next);
+    const serialized = JSON.stringify(next);
+    setSaveState(serialized === lastSavedRef.current ? "saved" : "dirty");
+  }
+
   function handleAddField(type: FieldType) {
-    const result = addFieldToSchema(schema, type, activePage?.id);
-    setSchema(result.schema);
+    const result = addFieldToSchema(schemaRef.current, type, activePage?.id);
+    markDirty(result.schema);
     setSelectedFieldId(result.createdFieldId);
   }
 
   function handleRemoveField(fieldId: string) {
-    setSchema((current) => removeFieldFromSchema(current, fieldId));
+    markDirty(removeFieldFromSchema(schemaRef.current, fieldId));
     setSelectedFieldId((current) => (current === fieldId ? null : current));
   }
 
   function handleChangeField(fieldId: string, patch: FieldPatch) {
-    setSchema((current) => updateFieldInSchema(current, fieldId, patch));
+    markDirty(updateFieldInSchema(schemaRef.current, fieldId, patch));
   }
 
   function handleDragEnd(event: DragEndEvent) {
     const { active, over } = event;
     if (!over || active.id === over.id) return;
-    setSchema((current) =>
-      moveFieldInSchema(current, String(active.id), String(over.id), activePage?.id),
+    markDirty(
+      moveFieldInSchema(schemaRef.current, String(active.id), String(over.id), activePage?.id),
     );
   }
+
+  function persistCurrentSchema() {
+    const current = schemaRef.current;
+    const serialized = JSON.stringify(current);
+    if (serialized === lastSavedRef.current) {
+      setSaveState("saved");
+      return;
+    }
+
+    setSaveState("saving");
+    startTransition(async () => {
+      const result = await saveDraftSchema({ formId: form.id, schema: current });
+      if (!result.ok) {
+        setSaveState("error");
+        toast.error(result.error);
+        return;
+      }
+      lastSavedRef.current = serialized;
+      // Only mark "saved" if no newer changes happened while saving.
+      if (JSON.stringify(schemaRef.current) === serialized) {
+        setSaveState("saved");
+      } else {
+        setSaveState("dirty");
+      }
+    });
+  }
+
+  useEffect(() => {
+    if (saveState !== "dirty") return;
+    const timer = window.setTimeout(() => {
+      persistCurrentSchema();
+    }, 1200);
+    return () => window.clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [schema, saveState]);
+
+  const saveLabel =
+    saveState === "saving" || isPending
+      ? "Guardando..."
+      : saveState === "dirty"
+        ? "Cambios sin guardar"
+        : saveState === "error"
+          ? "Error al guardar"
+          : "Guardado";
 
   return (
     <div className="flex flex-col gap-4">
@@ -97,10 +160,26 @@ export function BuilderShell({ form }: BuilderShellProps) {
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2">
+          <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+            {saveState === "saving" || isPending ? (
+              <Loader2 className="size-3.5 animate-spin" />
+            ) : saveState === "saved" || saveState === "idle" ? (
+              <Check className="size-3.5" />
+            ) : null}
+            {saveLabel}
+          </span>
           <Badge variant={status.variant}>{status.label}</Badge>
           <Badge variant="outline">
             {fieldCount} campo{fieldCount === 1 ? "" : "s"}
           </Badge>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={persistCurrentSchema}
+            disabled={saveState === "saving" || isPending || saveState === "idle" || saveState === "saved"}
+          >
+            Guardar
+          </Button>
         </div>
       </header>
 
@@ -140,9 +219,7 @@ export function BuilderShell({ form }: BuilderShellProps) {
         <section className={PANEL_CLASS} aria-label="Lienzo">
           <div className="border-b px-4 py-3">
             <h2 className="text-sm font-semibold">Lienzo</h2>
-            <p className="text-xs text-muted-foreground">
-              Arrastra para reordenar los campos.
-            </p>
+            <p className="text-xs text-muted-foreground">Arrastra para reordenar los campos.</p>
           </div>
           <div className="flex flex-1 flex-col gap-3 p-4">
             {fields.length === 0 ? (
