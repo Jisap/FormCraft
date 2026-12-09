@@ -3,8 +3,9 @@
 Aplicación web para **diseñar, personalizar, publicar y gestionar formularios
 dinámicos** mediante un constructor visual. Proyecto personal / portfolio.
 
-> Estado: **Fase 0 — Preparación** completada. El constructor, el renderer y la
-> publicación se implementarán en fases posteriores.
+> Estado: **Fase 2 — Constructor** en curso. Fase 0 (setup), Fase 1
+> (dashboard/CRUD) y la base del editor (ruta protegida, registro de campos,
+> propiedades, drag & drop y autosave) ya están implementadas.
 
 ## Stack
 
