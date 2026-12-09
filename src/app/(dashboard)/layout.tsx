@@ -35,7 +35,9 @@ export default function DashboardLayout({
     // El fallback se muestra inmediatamente en el cliente mientras se resuelve 
     // la promesa del componente hijo asíncrono (AuthenticatedShell).
     <Suspense fallback={<DashboardShellSkeleton />}>
-      <AuthenticatedShell>{children}</AuthenticatedShell>
+      <AuthenticatedShell>
+        {children}
+      </AuthenticatedShell>
     </Suspense>
   );
 }

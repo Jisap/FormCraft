@@ -20,6 +20,10 @@ import { createAuthClient } from "better-auth/react";
  * El prefijo `NEXT_PUBLIC_` es OBLIGATORIO para que Next.js inyecte esta variable
  * en el código del lado del cliente durante el build.
  */
+
+// Better Auth generó automáticamente un objeto con métodos tipados. 
+// authClient.signIn.email() no es magia: es un wrapper de fetch que
+// Better Auth construye por ti.
 export const authClient = createAuthClient({
   // baseURL es crucial: le dice al cliente cuál es la URL absoluta de la aplicación.
   // Better Auth la utiliza para construir las rutas de las API (ej: /api/auth/sign-in)
