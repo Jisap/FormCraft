@@ -88,3 +88,32 @@ export function createOption(label = "Nueva opción"): FieldOption {
     .replace(/^-+|-+$/g, "") || "opcion";
   return { id: nextOptionId(), label, value };
 }
+
+export function moveFieldInSchema(
+  schema: FormSchema,
+  activeId: string,
+  overId: string,
+  pageId?: string,
+): FormSchema {
+  if (activeId === overId) return schema;
+  const pageIndex = pageId
+    ? schema.pages.findIndex((page) => page.id === pageId)
+    : schema.pages.findIndex((page) => page.fields.some((field) => field.id === activeId));
+  const safeIndex = pageIndex >= 0 ? pageIndex : 0;
+  const page = schema.pages[safeIndex];
+  if (!page) return schema;
+
+  const oldIndex = page.fields.findIndex((field) => field.id === activeId);
+  const newIndex = page.fields.findIndex((field) => field.id === overId);
+  if (oldIndex < 0 || newIndex < 0) return schema;
+
+  const nextFields = [...page.fields];
+  const [moved] = nextFields.splice(oldIndex, 1);
+  if (!moved) return schema;
+  nextFields.splice(newIndex, 0, moved);
+
+  const pages = schema.pages.map((current, index) =>
+    index === safeIndex ? { ...current, fields: nextFields } : current,
+  );
+  return { ...schema, pages };
+}

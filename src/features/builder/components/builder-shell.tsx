@@ -3,15 +3,31 @@
 import { useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, Plus } from "lucide-react";
+import {
+  DndContext,
+  KeyboardSensor,
+  PointerSensor,
+  closestCenter,
+  useSensor,
+  useSensors,
+  type DragEndEvent,
+} from "@dnd-kit/core";
+import {
+  SortableContext,
+  sortableKeyboardCoordinates,
+  verticalListSortingStrategy,
+} from "@dnd-kit/sortable";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { FORM_STATUS_META } from "@/features/dashboard/status";
 import { FieldPropertiesPanel } from "@/features/builder/components/field-properties-panel";
+import { SortableFieldRow } from "@/features/builder/components/sortable-field-row";
 import type { EditorForm } from "@/features/builder/queries";
-import { countSchemaFields, getFieldCategories, getFieldDefinition } from "@/features/builder/registry";
+import { countSchemaFields, getFieldCategories } from "@/features/builder/registry";
 import {
   addFieldToSchema,
+  moveFieldInSchema,
   removeFieldFromSchema,
   updateFieldInSchema,
   type FieldPatch,
@@ -31,11 +47,17 @@ export function BuilderShell({ form }: BuilderShellProps) {
   const status = FORM_STATUS_META[form.status];
   const categories = getFieldCategories();
   const fieldCount = countSchemaFields(schema);
-  const selectedField =
-    schema.pages.flatMap((page) => page.fields).find((field) => field.id === selectedFieldId) ?? null;
+  const activePage = schema.pages[0];
+  const fields = activePage?.fields ?? [];
+  const selectedField = fields.find((field) => field.id === selectedFieldId) ?? null;
+
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
+  );
 
   function handleAddField(type: FieldType) {
-    const result = addFieldToSchema(schema, type);
+    const result = addFieldToSchema(schema, type, activePage?.id);
     setSchema(result.schema);
     setSelectedFieldId(result.createdFieldId);
   }
@@ -47,6 +69,14 @@ export function BuilderShell({ form }: BuilderShellProps) {
 
   function handleChangeField(fieldId: string, patch: FieldPatch) {
     setSchema((current) => updateFieldInSchema(current, fieldId, patch));
+  }
+
+  function handleDragEnd(event: DragEndEvent) {
+    const { active, over } = event;
+    if (!over || active.id === over.id) return;
+    setSchema((current) =>
+      moveFieldInSchema(current, String(active.id), String(over.id), activePage?.id),
+    );
   }
 
   return (
@@ -110,10 +140,12 @@ export function BuilderShell({ form }: BuilderShellProps) {
         <section className={PANEL_CLASS} aria-label="Lienzo">
           <div className="border-b px-4 py-3">
             <h2 className="text-sm font-semibold">Lienzo</h2>
-            <p className="text-xs text-muted-foreground">Estructura actual del borrador.</p>
+            <p className="text-xs text-muted-foreground">
+              Arrastra para reordenar los campos.
+            </p>
           </div>
           <div className="flex flex-1 flex-col gap-3 p-4">
-            {fieldCount === 0 ? (
+            {fields.length === 0 ? (
               <div className="flex flex-1 items-center justify-center rounded-lg border border-dashed p-8 text-center">
                 <div>
                   <p className="font-medium">Empieza añadiendo un campo</p>
@@ -123,31 +155,20 @@ export function BuilderShell({ form }: BuilderShellProps) {
                 </div>
               </div>
             ) : (
-              <ul className="flex flex-col gap-2">
-                {schema.pages.flatMap((page) =>
-                  page.fields.map((field) => {
-                    const definition = getFieldDefinition(field.type);
-                    const selected = field.id === selectedFieldId;
-                    return (
-                      <li key={field.id}>
-                        <button
-                          type="button"
-                          onClick={() => setSelectedFieldId(field.id)}
-                          className={`flex w-full items-start justify-between gap-3 rounded-lg border px-3 py-2 text-left ${
-                            selected ? "border-primary bg-primary/5" : "bg-background hover:bg-muted/50"
-                          }`}
-                        >
-                          <span className="min-w-0">
-                            <span className="block truncate text-sm font-medium">{field.label}</span>
-                            <span className="block text-xs text-muted-foreground">{definition.label}</span>
-                          </span>
-                          <span className="text-xs text-muted-foreground">{field.required ? "Obligatorio" : ""}</span>
-                        </button>
-                      </li>
-                    );
-                  }),
-                )}
-              </ul>
+              <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+                <SortableContext items={fields.map((field) => field.id)} strategy={verticalListSortingStrategy}>
+                  <ul className="flex flex-col gap-2">
+                    {fields.map((field) => (
+                      <SortableFieldRow
+                        key={field.id}
+                        field={field}
+                        selected={field.id === selectedFieldId}
+                        onSelect={setSelectedFieldId}
+                      />
+                    ))}
+                  </ul>
+                </SortableContext>
+              </DndContext>
             )}
           </div>
         </section>

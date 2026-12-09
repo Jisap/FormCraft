@@ -5,6 +5,7 @@ import { createField, getFieldCategories, getFieldDefinition } from "@/features/
 import {
   addFieldToSchema,
   createOption,
+  moveFieldInSchema,
   removeFieldFromSchema,
   updateFieldInSchema,
 } from "@/features/builder/schema-ops";
@@ -70,5 +71,16 @@ describe("builder schema ops", () => {
     expect(field?.options).toHaveLength(1);
     expect(field?.options?.[0]?.label).toBe("Rojo");
     expect(formSchema.safeParse(next).success).toBe(true);
+  });
+
+  it("reordena campos dentro de una página", () => {
+    const a = addFieldToSchema(baseSchema, "text");
+    const b = addFieldToSchema(a.schema, "email");
+    const first = a.createdFieldId;
+    const second = b.createdFieldId;
+
+    const moved = moveFieldInSchema(b.schema, second, first);
+    expect(moved.pages[0]?.fields.map((field) => field.id)).toEqual([second, first]);
+    expect(formSchema.safeParse(moved).success).toBe(true);
   });
 });
