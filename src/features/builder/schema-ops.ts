@@ -1,4 +1,10 @@
-﻿import type { FieldOption, FieldType, FormField, FormSchema } from "@/lib/validations/form-schema";
+﻿import type {
+  FieldOption,
+  FieldType,
+  FormField,
+  FormPage,
+  FormSchema,
+} from "@/lib/validations/form-schema";
 import { createField } from "@/features/builder/registry";
 
 export function addFieldToSchema(
@@ -115,5 +121,76 @@ export function moveFieldInSchema(
   const pages = schema.pages.map((current, index) =>
     index === safeIndex ? { ...current, fields: nextFields } : current,
   );
+  return { ...schema, pages };
+}
+
+function nextPageId(): string {
+  return `page_${crypto.randomUUID().replace(/-/g, "").slice(0, 8)}`;
+}
+
+export function addPageToSchema(
+  schema: FormSchema,
+  title?: string,
+): { schema: FormSchema; createdPageId: string } {
+  const page: FormPage = {
+    id: nextPageId(),
+    title: title?.trim() || `Página ${schema.pages.length + 1}`,
+    fields: [],
+  };
+
+  return {
+    schema: { ...schema, pages: [...schema.pages, page] },
+    createdPageId: page.id,
+  };
+}
+
+export function renamePageInSchema(
+  schema: FormSchema,
+  pageId: string,
+  title: string,
+): FormSchema {
+  const trimmed = title.trim();
+  if (!trimmed) return schema;
+
+  return {
+    ...schema,
+    pages: schema.pages.map((page) =>
+      page.id === pageId ? { ...page, title: trimmed } : page,
+    ),
+  };
+}
+
+/** El contrato exige al menos una página; la última no se puede eliminar. */
+export function removePageFromSchema(
+  schema: FormSchema,
+  pageId: string,
+): FormSchema {
+  if (schema.pages.length <= 1) return schema;
+  if (!schema.pages.some((page) => page.id === pageId)) return schema;
+
+  return {
+    ...schema,
+    pages: schema.pages.filter((page) => page.id !== pageId),
+  };
+}
+
+export type PageMoveDirection = "up" | "down";
+
+export function movePageInSchema(
+  schema: FormSchema,
+  pageId: string,
+  direction: PageMoveDirection,
+): FormSchema {
+  const index = schema.pages.findIndex((page) => page.id === pageId);
+  if (index < 0) return schema;
+
+  const targetIndex = direction === "up" ? index - 1 : index + 1;
+  if (targetIndex < 0 || targetIndex >= schema.pages.length) return schema;
+
+  const pages = [...schema.pages];
+  const [moved] = pages.splice(index, 1);
+  if (!moved) return schema;
+  pages.splice(targetIndex, 0, moved);
+
   return { ...schema, pages };
 }

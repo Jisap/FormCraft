@@ -4,9 +4,13 @@ import { formSchema } from "@/lib/validations/form-schema";
 import { createField, getFieldCategories, getFieldDefinition } from "@/features/builder/registry";
 import {
   addFieldToSchema,
+  addPageToSchema,
   createOption,
   moveFieldInSchema,
+  movePageInSchema,
   removeFieldFromSchema,
+  removePageFromSchema,
+  renamePageInSchema,
   updateFieldInSchema,
 } from "@/features/builder/schema-ops";
 
@@ -82,5 +86,33 @@ describe("builder schema ops", () => {
     const moved = moveFieldInSchema(b.schema, second, first);
     expect(moved.pages[0]?.fields.map((field) => field.id)).toEqual([second, first]);
     expect(formSchema.safeParse(moved).success).toBe(true);
+  });
+});
+
+describe("builder page ops", () => {
+  it("añade, renombra, reordena y elimina páginas", () => {
+    const added = addPageToSchema(baseSchema);
+    expect(added.schema.pages).toHaveLength(2);
+    expect(formSchema.safeParse(added.schema).success).toBe(true);
+
+    const renamed = renamePageInSchema(
+      added.schema,
+      added.createdPageId,
+      "  Datos personales  ",
+    );
+    expect(renamed.pages[1]?.title).toBe("Datos personales");
+
+    const moved = movePageInSchema(renamed, added.createdPageId, "up");
+    expect(moved.pages[0]?.id).toBe(added.createdPageId);
+
+    const removed = removePageFromSchema(moved, added.createdPageId);
+    expect(removed.pages).toHaveLength(1);
+    expect(removed.pages[0]?.id).toBe("page_1");
+  });
+
+  it("no elimina la última página ni aplica títulos vacíos", () => {
+    expect(removePageFromSchema(baseSchema, "page_1")).toBe(baseSchema);
+    expect(renamePageInSchema(baseSchema, "page_1", "   ")).toBe(baseSchema);
+    expect(movePageInSchema(baseSchema, "page_1", "down")).toBe(baseSchema);
   });
 });

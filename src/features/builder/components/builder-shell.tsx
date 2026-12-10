@@ -25,6 +25,7 @@ import { FORM_STATUS_META } from "@/features/dashboard/status";
 import { saveDraftSchema } from "@/features/builder/actions";
 import { EditFormDetailsDialog } from "@/features/builder/components/edit-form-details-dialog";
 import { FieldPropertiesPanel } from "@/features/builder/components/field-properties-panel";
+import { PagesBar } from "@/features/builder/components/pages-bar";
 import { SortableFieldRow } from "@/features/builder/components/sortable-field-row";
 import type { EditorForm } from "@/features/builder/queries";
 import { countSchemaFields, getFieldCategories } from "@/features/builder/registry";
@@ -260,6 +261,8 @@ function BuilderEditor({ form }: BuilderShellProps) {
           </Button>
         </div>
       </header>
+
+      <PagesBar />
 
       <div className="grid gap-4 xl:grid-cols-[280px_minmax(0,1fr)_320px]">
         <section className={PANEL_CLASS} aria-label="Campos">

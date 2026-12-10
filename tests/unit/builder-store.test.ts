@@ -125,4 +125,48 @@ describe("builder store", () => {
     expect(store.getState().schema.title).toBe("Otro título");
     expect(store.getState().schema.description).toBeUndefined();
   });
+
+  it("crea una página, la activa y deshace el alta", () => {
+    const store = createStore();
+    const pageId = store.getState().addPage();
+
+    expect(store.getState().schema.pages).toHaveLength(2);
+    expect(store.getState().activePageId).toBe(pageId);
+    expect(store.getState().selectedFieldId).toBeNull();
+
+    store.getState().undo();
+    expect(store.getState().schema.pages).toHaveLength(1);
+    expect(store.getState().activePageId).toBe("page_1");
+  });
+
+  it("renombra y reordena páginas", () => {
+    const store = createStore();
+    const pageId = store.getState().addPage("Segunda");
+
+    store.getState().renamePage(pageId, "Contacto");
+    expect(store.getState().schema.pages[1]?.title).toBe("Contacto");
+
+    store.getState().movePage(pageId, "up");
+    expect(store.getState().schema.pages[0]?.id).toBe(pageId);
+
+    store.getState().undo();
+    expect(store.getState().schema.pages[1]?.id).toBe(pageId);
+  });
+
+  it("elimina la página activa y activa la primera restante", () => {
+    const store = createStore();
+    const pageId = store.getState().addPage("Temporal");
+
+    store.getState().removePage(pageId);
+    expect(store.getState().schema.pages).toHaveLength(1);
+    expect(store.getState().activePageId).toBe("page_1");
+    expect(store.getState().selectedFieldId).toBeNull();
+  });
+
+  it("no elimina la última página", () => {
+    const store = createStore();
+    store.getState().removePage("page_1");
+    expect(store.getState().schema.pages).toHaveLength(1);
+    expect(store.getState().past).toHaveLength(0);
+  });
 });

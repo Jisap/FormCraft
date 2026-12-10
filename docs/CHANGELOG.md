@@ -17,8 +17,13 @@
 - Edición de título y descripción del formulario desde la cabecera del editor,
   con Server Action `updateFormDetails` que mantiene sincronizado
   `Form.draftSchema` y revalida las rutas del dashboard.
-- Tests unitarios del store, del preview de campos y de la sincronización de
-  metadatos del borrador (14 nuevos); suite total: 34 tests.
+- Soporte multipágina en la UI: barra de pestañas, añadir, renombrar,
+  reordenar (izquierda/derecha) y eliminar páginas (la última no se puede
+  borrar). La página activa determina el lienzo y el destino de los campos
+  nuevos; undo/redo valida también la página activa.
+- Tests unitarios del store, del preview de campos, de las operaciones de
+  página y de la sincronización de metadatos del borrador (20 nuevos); suite
+  total: 40 tests.
 - Fix de Better Auth: `trustedOrigins` acepta las variantes
   `localhost`/`127.0.0.1` y, en desarrollo, el origen real del navegador. El
   cliente de auth ya no usa `NEXT_PUBLIC_APP_URL` como `baseURL`, por lo que el

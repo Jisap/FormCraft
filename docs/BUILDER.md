@@ -12,6 +12,9 @@ Editor de formularios (Split Editor) de la Fase 2.
   `src/features/builder/schema-ops.ts` (añadir, eliminar, actualizar,
   reordenar, crear opción).
 - Añadir campos desde el catálogo, eliminarlos y reordenarlos con dnd-kit.
+- Soporte multipágina: pestañas para cambiar de página activa, añadir,
+  renombrar, mover a izquierda/derecha y eliminar (mínimo una página). La
+  página activa determina qué campos se muestran y dónde se añaden.
 - Panel de propiedades contextual (etiqueta, descripción, obligatorio,
   placeholder, opciones, contenido/valor según tipo).
 - Guardado del borrador con la Server Action `saveDraftSchema` (validación

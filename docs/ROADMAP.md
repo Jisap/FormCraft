@@ -30,7 +30,7 @@
 - [x] Guardado automático (debounce + guardado manual de borrador).
 - [x] Deshacer/rehacer (historial con agrupación de ediciones rápidas).
 - [x] Estado de edición en Zustand (store dedicado por editor).
-- [ ] Soporte multipágina en UI.
+- [x] Soporte multipágina en UI.
 - [ ] Control de concurrencia al guardar.
 - [ ] Criterio: formulario creado desde cero y conservado al recargar.
 

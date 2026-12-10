@@ -3,10 +3,15 @@ import { createStore } from "zustand/vanilla";
 import type { FieldType, FormSchema } from "@/lib/validations/form-schema";
 import {
   addFieldToSchema,
+  addPageToSchema,
   moveFieldInSchema,
+  movePageInSchema,
   removeFieldFromSchema,
+  removePageFromSchema,
+  renamePageInSchema,
   updateFieldInSchema,
   type FieldPatch,
+  type PageMoveDirection,
 } from "@/features/builder/schema-ops";
 
 /**
@@ -44,6 +49,10 @@ export type BuilderStoreActions = {
   removeField: (fieldId: string) => void;
   updateField: (fieldId: string, patch: FieldPatch) => void;
   moveField: (activeId: string, overId: string) => void;
+  addPage: (title?: string) => string;
+  renamePage: (pageId: string, title: string) => void;
+  removePage: (pageId: string) => void;
+  movePage: (pageId: string, direction: PageMoveDirection) => void;
   selectField: (fieldId: string | null) => void;
   selectPage: (pageId: string) => void;
   applyFormDetails: (title: string, description: string | null) => void;
@@ -58,6 +67,12 @@ function pageHasField(schema: FormSchema, fieldId: string | null): boolean {
   return schema.pages.some((page) =>
     page.fields.some((field) => field.id === fieldId),
   );
+}
+
+function resolveActivePageId(schema: FormSchema, activePageId: string): string {
+  return schema.pages.some((page) => page.id === activePageId)
+    ? activePageId
+    : (schema.pages[0]?.id ?? "");
 }
 
 function sameSchema(a: FormSchema, b: FormSchema): boolean {
@@ -142,6 +157,48 @@ export function createBuilderStore(formId: string, initialSchema: FormSchema) {
         );
       },
 
+      addPage(title) {
+        const state = get();
+        const result = addPageToSchema(state.schema, title);
+        commit(result.schema, `page:add:${result.createdPageId}`);
+        set({
+          activePageId: result.createdPageId,
+          selectedFieldId: null,
+        });
+        return result.createdPageId;
+      },
+
+      renamePage(pageId, title) {
+        const state = get();
+        commit(
+          renamePageInSchema(state.schema, pageId, title),
+          `page:rename:${pageId}`,
+        );
+      },
+
+      removePage(pageId) {
+        const state = get();
+        const next = removePageFromSchema(state.schema, pageId);
+        if (next === state.schema) return;
+
+        commit(next, `page:remove:${pageId}`);
+
+        if (!next.pages.some((page) => page.id === state.activePageId)) {
+          set({
+            activePageId: next.pages[0]?.id ?? "",
+            selectedFieldId: null,
+          });
+        }
+      },
+
+      movePage(pageId, direction) {
+        const state = get();
+        commit(
+          movePageInSchema(state.schema, pageId, direction),
+          `page:move:${pageId}:${direction}`,
+        );
+      },
+
       selectField(fieldId) {
         set({ selectedFieldId: fieldId });
       },
@@ -182,6 +239,7 @@ export function createBuilderStore(formId: string, initialSchema: FormSchema) {
           future: [state.schema, ...state.future].slice(0, HISTORY_LIMIT),
           lastEditKey: null,
           lastEditAt: 0,
+          activePageId: resolveActivePageId(previous, state.activePageId),
           selectedFieldId: pageHasField(previous, state.selectedFieldId)
             ? state.selectedFieldId
             : null,
@@ -199,6 +257,7 @@ export function createBuilderStore(formId: string, initialSchema: FormSchema) {
           future: state.future.slice(1),
           lastEditKey: null,
           lastEditAt: 0,
+          activePageId: resolveActivePageId(next, state.activePageId),
           selectedFieldId: pageHasField(next, state.selectedFieldId)
             ? state.selectedFieldId
             : null,
