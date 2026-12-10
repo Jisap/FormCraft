@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { MAX_FORM_DESCRIPTION_LENGTH } from "./lib";
+
 export const createFormInputSchema = z.object({
   title: z
     .string()
@@ -10,6 +12,18 @@ export const createFormInputSchema = z.object({
 
 export const renameFormInputSchema = createFormInputSchema.extend({
   id: z.string().min(1, "Falta el identificador del formulario."),
+});
+
+export const updateFormDetailsInputSchema = createFormInputSchema.extend({
+  id: z.string().min(1, "Falta el identificador del formulario."),
+  description: z
+    .string()
+    .trim()
+    .max(
+      MAX_FORM_DESCRIPTION_LENGTH,
+      `La descripción no puede superar los ${MAX_FORM_DESCRIPTION_LENGTH} caracteres.`,
+    )
+    .optional(),
 });
 
 export const formIdInputSchema = z.object({

@@ -10,12 +10,14 @@ import {
   buildDefaultFormSchema,
   buildDuplicateTitle,
   buildFormSlug,
+  updateDraftSchemaDetails,
   updateDraftSchemaTitle,
 } from "./lib";
 import {
   createFormInputSchema,
   formIdInputSchema,
   renameFormInputSchema,
+  updateFormDetailsInputSchema,
 } from "./schemas";
 import type { ActionResult } from "./types";
 
@@ -115,6 +117,58 @@ export async function renameForm(input: unknown): Promise<ActionResult> {
   }
 
   revalidateDashboard();
+  return { ok: true, data: undefined };
+}
+
+/**
+ * Actualiza título y descripción desde el editor. Mantiene el borrador
+ * sincronizado para que el siguiente autosave no pise los cambios.
+ */
+export async function updateFormDetails(input: unknown): Promise<ActionResult> {
+  const parsed = updateFormDetailsInputSchema.safeParse(input);
+  if (!parsed.success) {
+    return {
+      ok: false,
+      error: parsed.error.issues[0]?.message ?? "Datos no válidos.",
+    };
+  }
+
+  const { user } = await requireSession();
+  const { id, title, description } = parsed.data;
+
+  const form = await prisma.form.findFirst({
+    where: { id, ownerId: user.id },
+    select: { id: true, draftSchema: true },
+  });
+
+  if (!form) {
+    return { ok: false, error: NOT_FOUND_ERROR };
+  }
+
+  const normalizedDescription = description?.trim() ? description.trim() : null;
+  const nextDraft = updateDraftSchemaDetails(form.draftSchema, {
+    title,
+    description: normalizedDescription,
+  });
+
+  try {
+    await prisma.form.update({
+      where: { id: form.id },
+      data: {
+        title,
+        description: normalizedDescription,
+        ...(nextDraft !== form.draftSchema
+          ? { draftSchema: nextDraft as Prisma.InputJsonValue }
+          : {}),
+      },
+    });
+  } catch (error) {
+    console.error("updateFormDetails failed", error);
+    return { ok: false, error: GENERIC_ERROR };
+  }
+
+  revalidateDashboard();
+  revalidatePath(`/editor/${id}`);
   return { ok: true, data: undefined };
 }
 

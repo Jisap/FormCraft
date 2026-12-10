@@ -14,8 +14,11 @@
 - El lienzo muestra una previsualización real de cada campo (inputs, textarea,
   desplegable, opciones, encabezado, texto informativo, separador y oculto),
   con descripción y estado de selección más visible.
-- Tests unitarios del store y del preview de campos (11 nuevos); suite total: 30
-  tests.
+- Edición de título y descripción del formulario desde la cabecera del editor,
+  con Server Action `updateFormDetails` que mantiene sincronizado
+  `Form.draftSchema` y revalida las rutas del dashboard.
+- Tests unitarios del store, del preview de campos y de la sincronización de
+  metadatos del borrador (14 nuevos); suite total: 34 tests.
 - Fix de Better Auth: `trustedOrigins` acepta las variantes
   `localhost`/`127.0.0.1` y, en desarrollo, el origen real del navegador. El
   cliente de auth ya no usa `NEXT_PUBLIC_APP_URL` como `baseURL`, por lo que el

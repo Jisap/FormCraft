@@ -112,4 +112,17 @@ describe("builder store", () => {
     store.getState().selectPage("page_inexistente");
     expect(store.getState().activePageId).toBe("page_1");
   });
+
+  it("sincroniza título y descripción sin añadir al historial", () => {
+    const store = createStore();
+    store.getState().applyFormDetails("Nuevo título", "Nueva descripción");
+
+    expect(store.getState().schema.title).toBe("Nuevo título");
+    expect(store.getState().schema.description).toBe("Nueva descripción");
+    expect(store.getState().past).toHaveLength(0);
+
+    store.getState().applyFormDetails("Otro título", "  ");
+    expect(store.getState().schema.title).toBe("Otro título");
+    expect(store.getState().schema.description).toBeUndefined();
+  });
 });

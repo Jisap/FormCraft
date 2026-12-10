@@ -46,6 +46,7 @@ export type BuilderStoreActions = {
   moveField: (activeId: string, overId: string) => void;
   selectField: (fieldId: string | null) => void;
   selectPage: (pageId: string) => void;
+  applyFormDetails: (title: string, description: string | null) => void;
   undo: () => void;
   redo: () => void;
 };
@@ -149,6 +150,25 @@ export function createBuilderStore(formId: string, initialSchema: FormSchema) {
         const state = get();
         if (!state.schema.pages.some((page) => page.id === pageId)) return;
         set({ activePageId: pageId, selectedFieldId: null });
+      },
+
+      /**
+       * Sincroniza los metadatos del formulario con el esquema en memoria tras
+       * guardarlos desde el diálogo del editor. No añade un paso al historial:
+       * el título/descripción del formulario no se deshacen con Ctrl+Z.
+       */
+      applyFormDetails(title, description) {
+        const state = get();
+        const next = { ...state.schema, title };
+        const trimmed = description?.trim();
+
+        if (trimmed) {
+          next.description = trimmed;
+        } else {
+          delete next.description;
+        }
+
+        set({ schema: next, lastEditKey: null, lastEditAt: 0 });
       },
 
       undo() {

@@ -6,6 +6,7 @@ import {
   buildDuplicateTitle,
   buildFormSlug,
   slugify,
+  updateDraftSchemaDetails,
   updateDraftSchemaTitle,
 } from "@/features/dashboard/lib";
 import { formSchema } from "@/lib/validations/form-schema";
@@ -70,5 +71,30 @@ describe("updateDraftSchemaTitle", () => {
     expect(updateDraftSchemaTitle(null, "Nuevo")).toBeNull();
     expect(updateDraftSchemaTitle([1, 2], "Nuevo")).toEqual([1, 2]);
     expect(updateDraftSchemaTitle("texto", "Nuevo")).toBe("texto");
+  });
+});
+
+describe("updateDraftSchemaDetails", () => {
+  it("actualiza título y descripción", () => {
+    expect(
+      updateDraftSchemaDetails(
+        { title: "Viejo", pages: [] },
+        { title: "Nuevo", description: "  Detalles  " },
+      ),
+    ).toEqual({ title: "Nuevo", description: "Detalles", pages: [] });
+  });
+
+  it("elimina la descripción cuando queda vacía", () => {
+    expect(
+      updateDraftSchemaDetails(
+        { title: "Viejo", description: "Antigua", pages: [] },
+        { title: "Nuevo", description: "   " },
+      ),
+    ).toEqual({ title: "Nuevo", pages: [] });
+  });
+
+  it("no toca valores que no son objetos", () => {
+    expect(updateDraftSchemaDetails(null, { title: "Nuevo" })).toBeNull();
+    expect(updateDraftSchemaDetails([1, 2], { title: "Nuevo" })).toEqual([1, 2]);
   });
 });

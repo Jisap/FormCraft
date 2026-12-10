@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
-import { ArrowLeft, Check, Loader2, Plus, Redo2, Undo2 } from "lucide-react";
+import { ArrowLeft, Check, Loader2, Pencil, Plus, Redo2, Undo2 } from "lucide-react";
 import {
   DndContext,
   KeyboardSensor,
@@ -23,6 +23,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { FORM_STATUS_META } from "@/features/dashboard/status";
 import { saveDraftSchema } from "@/features/builder/actions";
+import { EditFormDetailsDialog } from "@/features/builder/components/edit-form-details-dialog";
 import { FieldPropertiesPanel } from "@/features/builder/components/field-properties-panel";
 import { SortableFieldRow } from "@/features/builder/components/sortable-field-row";
 import type { EditorForm } from "@/features/builder/queries";
@@ -66,6 +67,7 @@ function BuilderEditor({ form }: BuilderShellProps) {
   const canRedo = useBuilderStore((state) => state.future.length > 0);
 
   const [saveState, setSaveState] = useState<SaveState>("idle");
+  const [detailsOpen, setDetailsOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
   const lastSavedRef = useRef<string>(JSON.stringify(form.schema));
   const schemaRef = useRef(schema);
@@ -191,8 +193,24 @@ function BuilderEditor({ form }: BuilderShellProps) {
             <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
               Editor de formulario
             </p>
-            <h1 className="truncate text-xl font-semibold tracking-tight">{form.title}</h1>
+            <div className="flex min-w-0 items-center gap-1">
+              <h1 className="truncate text-xl font-semibold tracking-tight">{form.title}</h1>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-sm"
+                className="shrink-0"
+                onClick={() => setDetailsOpen(true)}
+                aria-label="Editar título y descripción"
+                title="Editar título y descripción"
+              >
+                <Pencil className="size-3.5" />
+              </Button>
+            </div>
             <p className="truncate text-sm text-muted-foreground">/{form.slug}</p>
+            {form.description ? (
+              <p className="truncate text-sm text-muted-foreground">{form.description}</p>
+            ) : null}
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -322,6 +340,14 @@ function BuilderEditor({ form }: BuilderShellProps) {
           />
         </section>
       </div>
+
+      <EditFormDetailsDialog
+        formId={form.id}
+        currentTitle={form.title}
+        currentDescription={form.description}
+        open={detailsOpen}
+        onOpenChange={setDetailsOpen}
+      />
     </div>
   );
 }
