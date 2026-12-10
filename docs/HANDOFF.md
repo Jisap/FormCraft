@@ -1,11 +1,15 @@
 # Memoria de sesión
 
-**Fecha:** 2026-12-10
+**Fecha:** 2026-12-10 (cierre de sesión; continuar el 2026-12-11)
 **Estado del proyecto:** Fase 2 cerrada; siguiente: Fase 3 (Renderer)
 **Directorio:** `D:\React-Utilidades\next16-formcraft`
 
 Este archivo es la memoria de continuidad. Antes de retomar, leer también
 `docs/MASTER_PLAN.md` (fuente de verdad) y `docs/ROADMAP.md`.
+
+**Retomar mañana (2026-12-11):** Fase 2 cerrada; empezar la **Fase 3
+(Renderer)** por el slice descrito en §4 (crear el renderer interactivo en
+`src/features/renderer/`, empezando por los campos básicos).
 
 ---
 
@@ -90,6 +94,9 @@ Este archivo es la memoria de continuidad. Antes de retomar, leer también
   - **Control de concurrencia optimista**: `saveDraftSchema` exige el
     `Form.updatedAt` del cliente y solo guarda si coincide. En conflicto se
     muestra aviso + botón "Recargar" y no se reintenta el autosave.
+  - **Borrado desde el lienzo**: cada fila tiene un botón de papelera (sin
+    seleccionar antes) y el aviso permite deshacer. El panel de propiedades
+    conserva su botón "Eliminar campo".
   - Componentes shadcn añadidos: `textarea`, `switch`.
   - Tests unitarios del builder (registro, operaciones de esquema, store,
     preview de campos, metadatos y versión del borrador).
@@ -233,6 +240,21 @@ Orden recomendado (slices pequeños):
    `tel`, `url`) y responsive.
 5. Tests del renderer y actualización de docs.
 
+### Primer slice concreto para 2026-12-11
+
+- Partir de `src/features/renderer/` (vacío hoy). Crear:
+  - `field-control.tsx` o `field-renderer.tsx`: conmuta por `field.type` y
+    pinta el control real (reutilizar `field-preview.tsx` solo como referencia;
+    el renderer sí debe ser interactivo).
+  - `form-renderer.tsx`: recibe `FormSchema` y pinta título, descripción y
+    páginas/campos en orden.
+- Mantener una única fuente de verdad por tipo en
+  `src/features/builder/registry.ts` (etiquetas, tipos soportados, opciones).
+- Añadir un test de render por tipo con Testing Library (mismo patrón que
+  `tests/unit/field-preview.test.tsx`).
+- No crear aún la ruta pública `/f/[slug]` ni la persistencia de respuestas:
+  eso pertenece a Fase 4.
+
 Reglas a respetar:
 
 - El renderer consume el mismo contrato `FormSchema` que el editor; no duplicar
@@ -320,8 +342,11 @@ Commits relevantes recientes:
 - `466be0e` feat: edit form title and description from builder
 - `02f3ac4` feat: add multi-page support to builder
 - `7794aae` feat: drag catalog fields into canvas positions
+- `d86ec45` feat: detect draft conflicts with optimistic versioning
+- `a0037c3` feat: delete fields directly from canvas rows
 
-La sesión cierra con el commit de control de concurrencia (paso 8).
+Sesión del 2026-12-10 completada: 8 pasos (commits/pushes) más el borrado
+directo desde las filas del lienzo. Árbol limpio y `origin/main` al día.
 
 El `.env` real no se versiona; solo `.env.example`. `prisma/migrations/` sí debe
 versionarse.
