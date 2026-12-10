@@ -44,7 +44,7 @@ type BuilderShellProps = {
   form: EditorForm;
 };
 
-type SaveState = "idle" | "dirty" | "saving" | "saved" | "error";
+type SaveState = "idle" | "dirty" | "saving" | "saved" | "error" | "conflict";
 
 const PANEL_CLASS =
   "flex min-h-[320px] flex-col rounded-xl border bg-card text-card-foreground";
@@ -144,6 +144,8 @@ function BuilderEditor({ form }: BuilderShellProps) {
   const [isPending, startTransition] = useTransition();
   const lastSavedRef = useRef<string>(JSON.stringify(form.schema));
   const schemaRef = useRef(schema);
+  // Versión optimista: `Form.updatedAt` que espera el servidor al guardar.
+  const versionRef = useRef<string>(form.version);
 
   const status = FORM_STATUS_META[form.status];
   const categories = getFieldCategories();
@@ -168,6 +170,8 @@ function BuilderEditor({ form }: BuilderShellProps) {
     setSaveState((current) => {
       // Mientras una petición está en vuelo, su resolución decide el estado.
       if (current === "saving") return current;
+      // Un conflicto exige recargar; no reintentar el autosave en bucle.
+      if (current === "conflict") return current;
       return JSON.stringify(schema) === lastSavedRef.current ? "saved" : "dirty";
     });
   }, [schema]);
@@ -182,12 +186,22 @@ function BuilderEditor({ form }: BuilderShellProps) {
 
     setSaveState("saving");
     startTransition(async () => {
-      const result = await saveDraftSchema({ formId: form.id, schema: current });
+      const result = await saveDraftSchema({
+        formId: form.id,
+        schema: current,
+        version: versionRef.current,
+      });
       if (!result.ok) {
-        setSaveState("error");
-        toast.error(result.error);
+        if (result.conflict) {
+          setSaveState("conflict");
+          toast.error(result.error);
+        } else {
+          setSaveState("error");
+          toast.error(result.error);
+        }
         return;
       }
+      versionRef.current = result.data.version;
       lastSavedRef.current = serialized;
       // Only mark "saved" if no newer changes happened while saving.
       if (JSON.stringify(schemaRef.current) === serialized) {
@@ -268,9 +282,11 @@ function BuilderEditor({ form }: BuilderShellProps) {
       ? "Guardando..."
       : saveState === "dirty"
         ? "Cambios sin guardar"
-        : saveState === "error"
-          ? "Error al guardar"
-          : "Guardado";
+        : saveState === "conflict"
+          ? "Cambios en otra sesión"
+          : saveState === "error"
+            ? "Error al guardar"
+            : "Guardado";
 
   return (
     <div className="flex flex-col gap-4">
@@ -314,6 +330,16 @@ function BuilderEditor({ form }: BuilderShellProps) {
             ) : null}
             {saveLabel}
           </span>
+          {saveState === "conflict" ? (
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={() => window.location.reload()}
+            >
+              Recargar
+            </Button>
+          ) : null}
           <div className="flex items-center gap-1">
             <Button
               type="button"
@@ -346,7 +372,13 @@ function BuilderEditor({ form }: BuilderShellProps) {
             size="sm"
             variant="outline"
             onClick={persistCurrentSchema}
-            disabled={saveState === "saving" || isPending || saveState === "idle" || saveState === "saved"}
+            disabled={
+              saveState === "saving" ||
+              isPending ||
+              saveState === "idle" ||
+              saveState === "saved" ||
+              saveState === "conflict"
+            }
           >
             Guardar
           </Button>
@@ -447,6 +479,9 @@ function BuilderEditor({ form }: BuilderShellProps) {
         currentDescription={form.description}
         open={detailsOpen}
         onOpenChange={setDetailsOpen}
+        onSaved={(version) => {
+          versionRef.current = version;
+        }}
       />
     </div>
   );

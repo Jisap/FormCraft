@@ -24,9 +24,14 @@
 - Arrastrar campos desde el catálogo al lienzo: soltar sobre una fila inserta
   antes de esa fila y soltar sobre el lienzo vacío añade al final. El clic
   sigue funcionando para añadir al final de la página activa.
+- Control de concurrencia optimista al guardar: el editor envía el
+  `Form.updatedAt` cargado y la Server Action solo actualiza si coincide. Ante
+  un conflicto (otra pestaña, el dashboard u otro dispositivo) se muestra el
+  aviso y un botón "Recargar"; el autosave no reintenta en bucle. El diálogo de
+  título/descripción devuelve la nueva versión para no bloquear el autosave.
 - Tests unitarios del store, del preview de campos, de las operaciones de
-  página y de la sincronización de metadatos del borrador (22 nuevos); suite
-  total: 42 tests.
+  página, de la sincronización de metadatos y de la versión del borrador
+  (24 nuevos); suite total: 44 tests.
 - Fix de Better Auth: `trustedOrigins` acepta las variantes
   `localhost`/`127.0.0.1` y, en desarrollo, el origen real del navegador. El
   cliente de auth ya no usa `NEXT_PUBLIC_APP_URL` como `baseURL`, por lo que el

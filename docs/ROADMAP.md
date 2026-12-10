@@ -32,8 +32,8 @@
 - [x] Estado de edición en Zustand (store dedicado por editor).
 - [x] Soporte multipágina en UI.
 - [x] Arrastrar campos del catálogo al lienzo (inserción en la posición soltada).
-- [ ] Control de concurrencia al guardar.
-- [ ] Criterio: formulario creado desde cero y conservado al recargar.
+- [x] Control de concurrencia al guardar.
+- [x] Criterio: formulario creado desde cero y conservado al recargar.
 
 ## Fase 3 — Renderer
 

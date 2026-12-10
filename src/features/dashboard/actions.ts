@@ -124,7 +124,9 @@ export async function renameForm(input: unknown): Promise<ActionResult> {
  * Actualiza título y descripción desde el editor. Mantiene el borrador
  * sincronizado para que el siguiente autosave no pise los cambios.
  */
-export async function updateFormDetails(input: unknown): Promise<ActionResult> {
+export async function updateFormDetails(
+  input: unknown,
+): Promise<ActionResult<{ version: string }>> {
   const parsed = updateFormDetailsInputSchema.safeParse(input);
   if (!parsed.success) {
     return {
@@ -152,7 +154,7 @@ export async function updateFormDetails(input: unknown): Promise<ActionResult> {
   });
 
   try {
-    await prisma.form.update({
+    const updated = await prisma.form.update({
       where: { id: form.id },
       data: {
         title,
@@ -161,15 +163,18 @@ export async function updateFormDetails(input: unknown): Promise<ActionResult> {
           ? { draftSchema: nextDraft as Prisma.InputJsonValue }
           : {}),
       },
+      select: { updatedAt: true },
     });
+
+    revalidateDashboard();
+    revalidatePath(`/editor/${id}`);
+    // La nueva versión permite que el autosave del editor siga guardando sin
+    // chocar con este cambio de metadatos.
+    return { ok: true, data: { version: updated.updatedAt.toISOString() } };
   } catch (error) {
     console.error("updateFormDetails failed", error);
     return { ok: false, error: GENERIC_ERROR };
   }
-
-  revalidateDashboard();
-  revalidatePath(`/editor/${id}`);
-  return { ok: true, data: undefined };
 }
 
 export async function duplicateForm(

@@ -20,6 +20,9 @@ Editor de formularios (Split Editor) de la Fase 2.
 - Guardado del borrador con la Server Action `saveDraftSchema` (validación
   Zod, filtro por `ownerId`, revalidación de rutas) + autosave con debounce y
   botón manual.
+- Concurrencia optimista: el cliente envía el `Form.updatedAt` cargado y el
+  servidor solo actualiza si coincide. Ante un conflicto se muestra el aviso y
+  un botón "Recargar"; el autosave no reintenta en bucle.
 - Estado de edición en Zustand:
   - `src/stores/builder-store.ts`: store de fábrica (vanilla), historial e
     integración con `schema-ops`.
@@ -42,6 +45,8 @@ Editor de formularios (Split Editor) de la Fase 2.
 | Shell y autosave | `src/features/builder/components/builder-shell.tsx` |
 | Propiedades | `src/features/builder/components/field-properties-panel.tsx` |
 | Fila sortable | `src/features/builder/components/sortable-field-row.tsx` |
+| Previsualización de campo | `src/features/builder/components/field-preview.tsx` |
+| Páginas | `src/features/builder/components/pages-bar.tsx` |
 | Registro de campos | `src/features/builder/registry.ts` |
 | Operaciones de esquema | `src/features/builder/schema-ops.ts` |
 | Guardado | `src/features/builder/actions.ts` |
@@ -55,5 +60,5 @@ Editor de formularios (Split Editor) de la Fase 2.
 - Toda mutación del esquema pasa por `schema-ops` y por el store para mantener
   el historial coherente.
 - Registro centralizado de tipos de campo; no dispersar condicionales por tipo.
-- Guardado con Server Actions, validación Zod en servidor y (pendiente)
-  control de concurrencia.
+- Guardado con Server Actions, validación Zod en servidor y control de
+  concurrencia optimista basado en `Form.updatedAt`.

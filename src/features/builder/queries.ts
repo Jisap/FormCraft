@@ -10,6 +10,8 @@ export type EditorForm = {
   description: string | null;
   status: "DRAFT" | "PUBLISHED" | "ARCHIVED";
   slug: string;
+  /** ISO de `Form.updatedAt`; se usa como versión optimista al guardar. */
+  version: string;
   schema: FormSchema;
 };
 
@@ -26,6 +28,7 @@ export async function getFormForEditor(
       status: true,
       slug: true,
       draftSchema: true,
+      updatedAt: true,
     },
   });
 
@@ -44,6 +47,7 @@ export async function getFormForEditor(
     description: form.description,
     status: form.status,
     slug: form.slug,
+    version: form.updatedAt.toISOString(),
     schema,
   };
 }

@@ -29,6 +29,8 @@ type EditFormDetailsDialogProps = {
   currentDescription: string | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  /** Recibe el nuevo `updatedAt` para que el autosave no choque después. */
+  onSaved?: (version: string) => void;
 };
 
 export function EditFormDetailsDialog({
@@ -37,6 +39,7 @@ export function EditFormDetailsDialog({
   currentDescription,
   open,
   onOpenChange,
+  onSaved,
 }: EditFormDetailsDialogProps) {
   const router = useRouter();
   const applyFormDetails = useBuilderStore((state) => state.applyFormDetails);
@@ -79,6 +82,7 @@ export function EditFormDetailsDialog({
     // Mantiene el esquema en memoria alineado con lo recién guardado para que
     // el próximo autosave no reescriba el título/descripción antiguos.
     applyFormDetails(title.trim(), description.trim() || null);
+    onSaved?.(result.data.version);
 
     toast.success("Datos del formulario actualizados.");
     setPending(false);

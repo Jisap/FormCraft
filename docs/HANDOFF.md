@@ -1,7 +1,7 @@
 # Memoria de sesión
 
 **Fecha:** 2026-12-10
-**Estado del proyecto:** Fase 2 en curso (constructor con Zustand e historial)
+**Estado del proyecto:** Fase 2 cerrada; siguiente: Fase 3 (Renderer)
 **Directorio:** `D:\React-Utilidades\next16-formcraft`
 
 Este archivo es la memoria de continuidad. Antes de retomar, leer también
@@ -77,15 +77,29 @@ Este archivo es la memoria de continuidad. Antes de retomar, leer también
     `localhost`/`127.0.0.1` y, en desarrollo, el origen real del navegador. El
     cliente ya no fija `baseURL` con `NEXT_PUBLIC_APP_URL`, así que funciona
     desde cualquier host/puerto local.
+  - **Previsualización real en el lienzo** (`field-preview.tsx`): inputs,
+    textarea, desplegable, opciones, encabezado, texto informativo, separador y
+    campo oculto, con descripción y estado de selección visible.
+  - **Edición de título y descripción** desde la cabecera del editor, con la
+    Server Action `updateFormDetails` (sincroniza `Form.draftSchema`).
+  - **Soporte multipágina en UI**: pestañas, añadir, renombrar, mover a
+    izquierda/derecha y eliminar (mínimo una página). La página activa decide
+    qué campos se ven y dónde se añaden.
+  - **Drag desde el catálogo al lienzo**, insertando en la posición soltada
+    (además del clic para añadir al final).
+  - **Control de concurrencia optimista**: `saveDraftSchema` exige el
+    `Form.updatedAt` del cliente y solo guarda si coincide. En conflicto se
+    muestra aviso + botón "Recargar" y no se reintenta el autosave.
   - Componentes shadcn añadidos: `textarea`, `switch`.
-  - Tests unitarios del builder (registro, operaciones de esquema y store).
+  - Tests unitarios del builder (registro, operaciones de esquema, store,
+    preview de campos, metadatos y versión del borrador).
 
 ### Comprobaciones que pasan
 
 ```
 npm run lint       ✅
 npm run typecheck  ✅
-npm test           ✅ 26/26 (4 archivos)
+npm test           ✅ 44/44 (6 archivos)
 npm run build      ✅ (2026-12-10)
 npx prisma validate ✅
 ```
@@ -166,14 +180,19 @@ npx prisma validate ✅
     `saveDraftSchema`.
 19. **Autosave del builder:** debounce de 1200 ms + botón manual "Guardar".
     La Server Action valida con `formSchema` y solo actualiza formularios del
-    `ownerId` autenticado. No hay control de concurrencia por
-    versión/timestamp todavía (pendiente).
-20. **Historial del builder:** máximo 50 pasos (`past`/`future`). Las ediciones
+    `ownerId` autenticado.
+20. **Concurrencia del builder:** se usa `Form.updatedAt` como versión
+    optimista. `getFormForEditor` expone `version`; el editor la envía en cada
+    guardado y `saveDraftSchema` filtra por `updatedAt`. Si no coincide, el
+    servidor responde `conflict` y el cliente pide recargar en lugar de
+    sobrescribir. `updateFormDetails` devuelve la nueva versión y el editor la
+    adopta para que el autosave posterior siga funcionando.
+21. **Historial del builder:** máximo 50 pasos (`past`/`future`). Las ediciones
     consecutivas del mismo control dentro de 600 ms se fusionan en un solo
     paso para que escribir no genere un "deshacer" por tecla. Cualquier cambio
     nuevo limpia `future`. Deshacer/rehacer valida la selección y la limpia si
     el campo ya no existe.
-21. **Atajos de teclado:** `Ctrl/Cmd+Z`, `Ctrl/Cmd+Shift+Z` y `Ctrl/Cmd+Y` se
+22. **Atajos de teclado:** `Ctrl/Cmd+Z`, `Ctrl/Cmd+Shift+Z` y `Ctrl/Cmd+Y` se
     ignoran cuando el foco está en `input`, `textarea` o `contenteditable`,
     donde debe actuar el historial nativo del navegador.
 
@@ -181,8 +200,9 @@ npx prisma validate ✅
 
 ## 3. Bloqueo actual
 
-**Ninguno.** La Fase 2 está iniciada con un editor funcional básico, estado en
-Zustand e historial.
+**Ninguno.** La Fase 2 está cerrada: el editor permite crear un formulario
+desde cero, organizarlo en páginas, guardarlo con autosave y recuperarlo al
+recargar.
 
 Notas operativas:
 
@@ -194,35 +214,32 @@ Notas operativas:
 - La contraseña de la base vive solo en `.env` (ignorado por Git). Si se rota,
   actualizar `DATABASE_URL`.
 
-## 4. Siguiente paso (Fase 2)
+## 4. Siguiente paso (Fase 3)
 
-Continuar la **Fase 2** (constructor / Split Editor) según
-`docs/ROADMAP.md` y `docs/MASTER_PLAN.md`.
+Empezar la **Fase 3 (Renderer)** según `docs/ROADMAP.md` y
+`docs/MASTER_PLAN.md`. La Fase 2 queda cerrada; antes de tocar código nuevo,
+leer la documentación local de Next 16 en `node_modules/next/dist/docs/`.
 
 Orden recomendado (slices pequeños):
 
-1. **Mejorar UX del lienzo** (selección más clara, estados vacíos, feedback de
-   guardado/errores, indicador de cambios).
-2. **Edición de título/descripción del formulario** desde el editor (sin romper
-   el CRUD de dashboard).
-3. **Soporte multipágina en UI** (añadir/renombrar/reordenar páginas; hoy solo
-   se edita la primera).
-4. **Drag desde catálogo al lienzo** (además de click para añadir) y pulido de
-   DnD.
-5. **Control de concurrencia básico** al guardar (detectar borrador
-   desactualizado).
-6. Actualizar docs/changelog al cerrar la fase.
+1. **Renderer de campos básicos** que recorra `FormSchema.pages[].fields[]` y
+   pinte controles reales reutilizando el registro centralizado. Empezar por
+   `text`, `email`, `number`, `textarea`, `select`, `radio`, `checkbox`.
+2. **Validación y mensajes de error** con React Hook Form + Zod, respetando
+   `required`, opciones y tipos.
+3. **Previsualización del formulario** desde el editor (ruta o diálogo) para
+   comprobar el mismo esquema sin publicar.
+4. **Tipos especiales** (`heading`, `info`, `divider`, `hidden`, `date`, `time`,
+   `tel`, `url`) y responsive.
+5. Tests del renderer y actualización de docs.
 
 Reglas a respetar:
 
-- El estado de edición vive en cliente (Zustand) y no debe confundirse con el
-  esquema persistido.
-- Toda mutación del esquema pasa por `schema-ops` y por el store para mantener
-  el historial coherente.
-- Registro centralizado de tipos de campo; no dispersar condicionales por tipo.
-- No implementar Renderer/Publicación/Respuestas todavía.
-- Guardado con Server Actions, validación Zod en servidor y control de
-  concurrencia.
+- El renderer consume el mismo contrato `FormSchema` que el editor; no duplicar
+  el modelo de datos.
+- Registro centralizado de tipos de campo; no dispersar condicionales por tipo
+  fuera de él.
+- No implementar publicación, versiones inmutables ni respuestas todavía.
 - Añadir tests de la lógica nueva y actualizar `docs/CHANGELOG.md`.
 
 ---
@@ -246,9 +263,13 @@ Reglas a respetar:
 | `src/features/builder/actions.ts` | Guardado del borrador (Server Action) |
 | `src/features/builder/registry.ts` | Registro centralizado de tipos de campo |
 | `src/features/builder/schema-ops.ts` | Operaciones puras sobre el FormSchema |
+| `src/features/builder/version.ts` | Parseo de la versión optimista del borrador |
 | `src/stores/builder-store.ts` | Store Zustand (esquema, selección, historial) |
 | `src/stores/builder-store-provider.tsx` | Proveedor/hook del store por editor |
 | `src/features/builder/components/builder-shell.tsx` | Shell cliente (3 paneles + autosave) |
+| `src/features/builder/components/field-preview.tsx` | Previsualización de campos en el lienzo |
+| `src/features/builder/components/pages-bar.tsx` | Pestañas y acciones de páginas |
+| `src/features/builder/components/edit-form-details-dialog.tsx` | Edición de título/descripción |
 | `src/features/builder/components/field-properties-panel.tsx` | Panel de propiedades |
 | `src/features/builder/components/sortable-field-row.tsx` | Fila sortable del lienzo |
 | `src/lib/validations/form-schema.ts` | Contrato Builder → Renderer |
@@ -293,6 +314,14 @@ Commits relevantes recientes:
 - `b294c50` feat: autosave builder draft schema
 - `d2ae103` docs: update handoff and roadmap for phase 2 builder progress
 - `d56d017` fix: allow auth writes from loopback/LAN origins in development
+- `8b5f5e6` feat: move builder state to a per-editor Zustand store
+- `7bc3fd6` feat: add undo and redo to builder
+- `da0a99c` feat: preview fields in builder canvas
+- `466be0e` feat: edit form title and description from builder
+- `02f3ac4` feat: add multi-page support to builder
+- `7794aae` feat: drag catalog fields into canvas positions
+
+La sesión cierra con el commit de control de concurrencia (paso 8).
 
 El `.env` real no se versiona; solo `.env.example`. `prisma/migrations/` sí debe
 versionarse.
