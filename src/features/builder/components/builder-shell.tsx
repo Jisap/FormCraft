@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
-import { ArrowLeft, Check, Loader2, Plus } from "lucide-react";
+import { ArrowLeft, Check, Loader2, Plus, Redo2, Undo2 } from "lucide-react";
 import {
   DndContext,
   KeyboardSensor,
@@ -27,14 +27,9 @@ import { FieldPropertiesPanel } from "@/features/builder/components/field-proper
 import { SortableFieldRow } from "@/features/builder/components/sortable-field-row";
 import type { EditorForm } from "@/features/builder/queries";
 import { countSchemaFields, getFieldCategories } from "@/features/builder/registry";
-import {
-  addFieldToSchema,
-  moveFieldInSchema,
-  removeFieldFromSchema,
-  updateFieldInSchema,
-  type FieldPatch,
-} from "@/features/builder/schema-ops";
-import type { FieldType, FormSchema } from "@/lib/validations/form-schema";
+import type { FieldPatch } from "@/features/builder/schema-ops";
+import type { FieldType } from "@/lib/validations/form-schema";
+import { BuilderStoreProvider, useBuilderStore } from "@/stores/builder-store-provider";
 
 type BuilderShellProps = {
   form: EditorForm;
@@ -45,9 +40,31 @@ type SaveState = "idle" | "dirty" | "saving" | "saved" | "error";
 const PANEL_CLASS =
   "flex min-h-[320px] flex-col rounded-xl border bg-card text-card-foreground";
 
+const AUTOSAVE_DELAY_MS = 1200;
+
 export function BuilderShell({ form }: BuilderShellProps) {
-  const [schema, setSchema] = useState<FormSchema>(form.schema);
-  const [selectedFieldId, setSelectedFieldId] = useState<string | null>(null);
+  return (
+    // `key` reinicia el store si se navega de un formulario a otro sin recargar.
+    <BuilderStoreProvider key={form.id} formId={form.id} initialSchema={form.schema}>
+      <BuilderEditor form={form} />
+    </BuilderStoreProvider>
+  );
+}
+
+function BuilderEditor({ form }: BuilderShellProps) {
+  const schema = useBuilderStore((state) => state.schema);
+  const selectedFieldId = useBuilderStore((state) => state.selectedFieldId);
+  const activePageId = useBuilderStore((state) => state.activePageId);
+  const addField = useBuilderStore((state) => state.addField);
+  const removeField = useBuilderStore((state) => state.removeField);
+  const updateField = useBuilderStore((state) => state.updateField);
+  const moveField = useBuilderStore((state) => state.moveField);
+  const selectField = useBuilderStore((state) => state.selectField);
+  const undo = useBuilderStore((state) => state.undo);
+  const redo = useBuilderStore((state) => state.redo);
+  const canUndo = useBuilderStore((state) => state.past.length > 0);
+  const canRedo = useBuilderStore((state) => state.future.length > 0);
+
   const [saveState, setSaveState] = useState<SaveState>("idle");
   const [isPending, startTransition] = useTransition();
   const lastSavedRef = useRef<string>(JSON.stringify(form.schema));
@@ -56,7 +73,8 @@ export function BuilderShell({ form }: BuilderShellProps) {
   const status = FORM_STATUS_META[form.status];
   const categories = getFieldCategories();
   const fieldCount = countSchemaFields(schema);
-  const activePage = schema.pages[0];
+  const activePage =
+    schema.pages.find((page) => page.id === activePageId) ?? schema.pages[0];
   const fields = activePage?.fields ?? [];
   const selectedField = fields.find((field) => field.id === selectedFieldId) ?? null;
 
@@ -67,36 +85,12 @@ export function BuilderShell({ form }: BuilderShellProps) {
 
   useEffect(() => {
     schemaRef.current = schema;
+    setSaveState((current) => {
+      // Mientras una petición está en vuelo, su resolución decide el estado.
+      if (current === "saving") return current;
+      return JSON.stringify(schema) === lastSavedRef.current ? "saved" : "dirty";
+    });
   }, [schema]);
-
-  function markDirty(next: FormSchema) {
-    setSchema(next);
-    const serialized = JSON.stringify(next);
-    setSaveState(serialized === lastSavedRef.current ? "saved" : "dirty");
-  }
-
-  function handleAddField(type: FieldType) {
-    const result = addFieldToSchema(schemaRef.current, type, activePage?.id);
-    markDirty(result.schema);
-    setSelectedFieldId(result.createdFieldId);
-  }
-
-  function handleRemoveField(fieldId: string) {
-    markDirty(removeFieldFromSchema(schemaRef.current, fieldId));
-    setSelectedFieldId((current) => (current === fieldId ? null : current));
-  }
-
-  function handleChangeField(fieldId: string, patch: FieldPatch) {
-    markDirty(updateFieldInSchema(schemaRef.current, fieldId, patch));
-  }
-
-  function handleDragEnd(event: DragEndEvent) {
-    const { active, over } = event;
-    if (!over || active.id === over.id) return;
-    markDirty(
-      moveFieldInSchema(schemaRef.current, String(active.id), String(over.id), activePage?.id),
-    );
-  }
 
   function persistCurrentSchema() {
     const current = schemaRef.current;
@@ -128,10 +122,52 @@ export function BuilderShell({ form }: BuilderShellProps) {
     if (saveState !== "dirty") return;
     const timer = window.setTimeout(() => {
       persistCurrentSchema();
-    }, 1200);
+    }, AUTOSAVE_DELAY_MS);
     return () => window.clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [schema, saveState]);
+
+  useEffect(() => {
+    function handleKeyDown(event: KeyboardEvent) {
+      if (!(event.metaKey || event.ctrlKey)) return;
+
+      const key = event.key.toLowerCase();
+      if (key !== "z" && key !== "y") return;
+
+      // Dejar que los controles de texto usen su propio historial nativo.
+      const target = event.target as HTMLElement | null;
+      if (target?.closest("input, textarea, [contenteditable='true']")) return;
+
+      if (key === "y" || (key === "z" && event.shiftKey)) {
+        event.preventDefault();
+        redo();
+      } else {
+        event.preventDefault();
+        undo();
+      }
+    }
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [undo, redo]);
+
+  function handleAddField(type: FieldType) {
+    addField(type);
+  }
+
+  function handleRemoveField(fieldId: string) {
+    removeField(fieldId);
+  }
+
+  function handleChangeField(fieldId: string, patch: FieldPatch) {
+    updateField(fieldId, patch);
+  }
+
+  function handleDragEnd(event: DragEndEvent) {
+    const { active, over } = event;
+    if (!over || active.id === over.id) return;
+    moveField(String(active.id), String(over.id));
+  }
 
   const saveLabel =
     saveState === "saving" || isPending
@@ -168,6 +204,30 @@ export function BuilderShell({ form }: BuilderShellProps) {
             ) : null}
             {saveLabel}
           </span>
+          <div className="flex items-center gap-1">
+            <Button
+              type="button"
+              size="icon-sm"
+              variant="ghost"
+              onClick={undo}
+              disabled={!canUndo}
+              aria-label="Deshacer"
+              title="Deshacer (Ctrl+Z)"
+            >
+              <Undo2 className="size-4" />
+            </Button>
+            <Button
+              type="button"
+              size="icon-sm"
+              variant="ghost"
+              onClick={redo}
+              disabled={!canRedo}
+              aria-label="Rehacer"
+              title="Rehacer (Ctrl+Shift+Z)"
+            >
+              <Redo2 className="size-4" />
+            </Button>
+          </div>
           <Badge variant={status.variant}>{status.label}</Badge>
           <Badge variant="outline">
             {fieldCount} campo{fieldCount === 1 ? "" : "s"}
@@ -240,7 +300,7 @@ export function BuilderShell({ form }: BuilderShellProps) {
                         key={field.id}
                         field={field}
                         selected={field.id === selectedFieldId}
-                        onSelect={setSelectedFieldId}
+                        onSelect={selectField}
                       />
                     ))}
                   </ul>

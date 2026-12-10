@@ -1,0 +1,115 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+import { formSchema, type FormSchema } from "@/lib/validations/form-schema";
+import { createBuilderStore } from "@/stores/builder-store";
+
+const baseSchema: FormSchema = formSchema.parse({
+  schemaVersion: 1,
+  title: "Prueba",
+  pages: [{ id: "page_1", title: "Página 1", fields: [] }],
+});
+
+function createStore(schema: FormSchema = baseSchema) {
+  return createBuilderStore("form_1", schema);
+}
+
+function fieldLabels(schema: FormSchema): string[] {
+  return schema.pages[0]?.fields.map((field) => field.label) ?? [];
+}
+
+afterEach(() => {
+  vi.useRealTimers();
+});
+
+describe("builder store", () => {
+  it("añade un campo, lo selecciona y permite deshacer y rehacer", () => {
+    const store = createStore();
+
+    const fieldId = store.getState().addField("text");
+    expect(fieldId).toBeTruthy();
+    expect(store.getState().selectedFieldId).toBe(fieldId);
+    expect(store.getState().past).toHaveLength(1);
+
+    store.getState().undo();
+    expect(store.getState().schema.pages[0]?.fields).toHaveLength(0);
+    expect(store.getState().future).toHaveLength(1);
+
+    store.getState().redo();
+    expect(store.getState().schema.pages[0]?.fields).toHaveLength(1);
+    expect(store.getState().schema.pages[0]?.fields[0]?.id).toBe(fieldId);
+  });
+
+  it("agrupa ediciones rápidas del mismo campo en un solo paso", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(0);
+    const store = createStore();
+    const fieldId = store.getState().addField("text")!;
+
+    store.getState().updateField(fieldId, { label: "A" });
+    vi.setSystemTime(200);
+    store.getState().updateField(fieldId, { label: "AB" });
+
+    // Paso 1: alta del campo. Paso 2: ambas ediciones de etiqueta fusionadas.
+    expect(store.getState().past).toHaveLength(2);
+    expect(fieldLabels(store.getState().schema)).toEqual(["AB"]);
+
+    store.getState().undo();
+    expect(fieldLabels(store.getState().schema)).toEqual(["Texto corto"]);
+  });
+
+  it("separa ediciones de controles distintos", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(0);
+    const store = createStore();
+    const fieldId = store.getState().addField("text")!;
+
+    store.getState().updateField(fieldId, { label: "Nombre" });
+    store.getState().updateField(fieldId, { description: "Tu nombre" });
+
+    expect(store.getState().past).toHaveLength(3);
+  });
+
+  it("descarta el historial de rehacer al introducir un cambio nuevo", () => {
+    const store = createStore();
+    store.getState().addField("text");
+    store.getState().undo();
+    expect(store.getState().future).toHaveLength(1);
+
+    store.getState().addField("email");
+    expect(store.getState().future).toHaveLength(0);
+  });
+
+  it("limpia la selección al eliminar el campo seleccionado", () => {
+    const store = createStore();
+    const fieldId = store.getState().addField("text")!;
+    expect(store.getState().selectedFieldId).toBe(fieldId);
+
+    store.getState().removeField(fieldId);
+    expect(store.getState().selectedFieldId).toBeNull();
+    expect(store.getState().schema.pages[0]?.fields).toHaveLength(0);
+  });
+
+  it("reordena campos y deshace el movimiento", () => {
+    const store = createStore();
+    const first = store.getState().addField("text")!;
+    const second = store.getState().addField("email")!;
+
+    store.getState().moveField(second, first);
+    expect(store.getState().schema.pages[0]?.fields.map((field) => field.id)).toEqual([
+      second,
+      first,
+    ]);
+
+    store.getState().undo();
+    expect(store.getState().schema.pages[0]?.fields.map((field) => field.id)).toEqual([
+      first,
+      second,
+    ]);
+  });
+
+  it("ignora páginas inexistentes al cambiar de página activa", () => {
+    const store = createStore();
+    store.getState().selectPage("page_inexistente");
+    expect(store.getState().activePageId).toBe("page_1");
+  });
+});

@@ -1,0 +1,189 @@
+import { createStore } from "zustand/vanilla";
+
+import type { FieldType, FormSchema } from "@/lib/validations/form-schema";
+import {
+  addFieldToSchema,
+  moveFieldInSchema,
+  removeFieldFromSchema,
+  updateFieldInSchema,
+  type FieldPatch,
+} from "@/features/builder/schema-ops";
+
+/**
+ * Store de edición del constructor.
+ *
+ * El esquema editable vive aquí y nunca se confunde con `Form.draftSchema`
+ * persistido: la sincronización la hace la Server Action `saveDraftSchema`.
+ * El historial (`past`/`future`) permite deshacer y rehacer sin tocar la UI.
+ */
+
+const HISTORY_LIMIT = 50;
+
+/**
+ * Ventana para agrupar ediciones consecutivas del mismo control en un solo
+ * paso del historial (p. ej. escribir en el campo "Etiqueta" no genera un
+ * "deshacer" por cada tecla).
+ */
+const COALESCE_WINDOW_MS = 600;
+
+export type BuilderStoreState = {
+  formId: string;
+  schema: FormSchema;
+  selectedFieldId: string | null;
+  activePageId: string;
+  /** Estados previos del esquema, del más antiguo al más reciente. */
+  past: FormSchema[];
+  /** Estados deshechos, el primero es el siguiente a rehacer. */
+  future: FormSchema[];
+  lastEditKey: string | null;
+  lastEditAt: number;
+};
+
+export type BuilderStoreActions = {
+  addField: (type: FieldType) => string | null;
+  removeField: (fieldId: string) => void;
+  updateField: (fieldId: string, patch: FieldPatch) => void;
+  moveField: (activeId: string, overId: string) => void;
+  selectField: (fieldId: string | null) => void;
+  selectPage: (pageId: string) => void;
+  undo: () => void;
+  redo: () => void;
+};
+
+export type BuilderStore = BuilderStoreState & BuilderStoreActions;
+
+function pageHasField(schema: FormSchema, fieldId: string | null): boolean {
+  if (!fieldId) return false;
+  return schema.pages.some((page) =>
+    page.fields.some((field) => field.id === fieldId),
+  );
+}
+
+function sameSchema(a: FormSchema, b: FormSchema): boolean {
+  return a === b || JSON.stringify(a) === JSON.stringify(b);
+}
+
+export function createBuilderStore(formId: string, initialSchema: FormSchema) {
+  return createStore<BuilderStore>()((set, get) => {
+    /**
+     * Aplica un esquema nuevo y registra el paso en el historial.
+     *
+     * @param next Esquema resultante de una operación.
+     * @param editKey Identificador del control editado; si se repite dentro de
+     *   `COALESCE_WINDOW_MS` la edición se fusiona con el paso anterior.
+     */
+    function commit(next: FormSchema, editKey: string | null) {
+      const state = get();
+      if (sameSchema(state.schema, next)) return;
+
+      const now = Date.now();
+      const canCoalesce =
+        editKey !== null &&
+        editKey === state.lastEditKey &&
+        now - state.lastEditAt <= COALESCE_WINDOW_MS;
+
+      if (canCoalesce) {
+        // Mismo control editándose en ráfaga: se actualiza el estado actual sin
+        // añadir un paso nuevo al historial.
+        set({ schema: next, future: [], lastEditAt: now });
+        return;
+      }
+
+      set({
+        schema: next,
+        past: [...state.past, state.schema].slice(-HISTORY_LIMIT),
+        future: [],
+        lastEditKey: editKey,
+        lastEditAt: now,
+      });
+    }
+
+    return {
+      formId,
+      schema: initialSchema,
+      selectedFieldId: null,
+      activePageId: initialSchema.pages[0]?.id ?? "",
+      past: [],
+      future: [],
+      lastEditKey: null,
+      lastEditAt: 0,
+
+      addField(type) {
+        const { schema, activePageId } = get();
+        const result = addFieldToSchema(schema, type, activePageId);
+        commit(result.schema, `add:${result.createdFieldId}`);
+        set({ selectedFieldId: result.createdFieldId });
+        return result.createdFieldId;
+      },
+
+      removeField(fieldId) {
+        const state = get();
+        commit(removeFieldFromSchema(state.schema, fieldId), `remove:${fieldId}`);
+        if (state.selectedFieldId === fieldId) {
+          set({ selectedFieldId: null });
+        }
+      },
+
+      updateField(fieldId, patch) {
+        const state = get();
+        const patchKey = Object.keys(patch).sort().join(",");
+        commit(
+          updateFieldInSchema(state.schema, fieldId, patch),
+          `update:${fieldId}:${patchKey}`,
+        );
+      },
+
+      moveField(activeId, overId) {
+        const state = get();
+        commit(
+          moveFieldInSchema(state.schema, activeId, overId, state.activePageId),
+          `move:${activeId}:${overId}`,
+        );
+      },
+
+      selectField(fieldId) {
+        set({ selectedFieldId: fieldId });
+      },
+
+      selectPage(pageId) {
+        const state = get();
+        if (!state.schema.pages.some((page) => page.id === pageId)) return;
+        set({ activePageId: pageId, selectedFieldId: null });
+      },
+
+      undo() {
+        const state = get();
+        const previous = state.past.at(-1);
+        if (!previous) return;
+
+        set({
+          schema: previous,
+          past: state.past.slice(0, -1),
+          future: [state.schema, ...state.future].slice(0, HISTORY_LIMIT),
+          lastEditKey: null,
+          lastEditAt: 0,
+          selectedFieldId: pageHasField(previous, state.selectedFieldId)
+            ? state.selectedFieldId
+            : null,
+        });
+      },
+
+      redo() {
+        const state = get();
+        const next = state.future[0];
+        if (!next) return;
+
+        set({
+          schema: next,
+          past: [...state.past, state.schema].slice(-HISTORY_LIMIT),
+          future: state.future.slice(1),
+          lastEditKey: null,
+          lastEditAt: 0,
+          selectedFieldId: pageHasField(next, state.selectedFieldId)
+            ? state.selectedFieldId
+            : null,
+        });
+      },
+    };
+  });
+}
