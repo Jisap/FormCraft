@@ -23,6 +23,52 @@ import { prismaAdapter } from "better-auth/adapters/prisma";
 
 import { prisma } from "@/lib/prisma";
 
+/**
+ * Normaliza las URLs configuradas y añade la variante loopback equivalente.
+ *
+ * @description
+ * Better Auth valida la cabecera `Origin` de las peticiones de escritura (login,
+ * registro, logout) contra esta lista. Si la app se abre en `127.0.0.1` pero
+ * `BETTER_AUTH_URL` apunta a `localhost` (o viceversa), el login falla con
+ * `403 Invalid origin`. Aquí se aceptan ambas variantes para el mismo puerto.
+ */
+function getTrustedOrigins(request?: Request): string[] {
+  const origins = new Set<string>();
+  const configuredUrls = [
+    process.env.BETTER_AUTH_URL,
+    process.env.NEXT_PUBLIC_APP_URL,
+  ].filter((value): value is string => Boolean(value));
+
+  for (const value of configuredUrls) {
+    try {
+      const url = new URL(value);
+      origins.add(url.origin);
+
+      if (url.hostname === "localhost" || url.hostname === "127.0.0.1") {
+        const loopbackHost =
+          url.hostname === "localhost" ? "127.0.0.1" : "localhost";
+        origins.add(
+          `${url.protocol}//${loopbackHost}${url.port ? `:${url.port}` : ""}`,
+        );
+      }
+    } catch {
+      // Ignorar URLs mal formadas en la configuración.
+    }
+  }
+
+  // En desarrollo se acepta el origen real del navegador (LAN, otro puerto o
+  // un túnel). En producción solo se confía en las URLs configuradas.
+  if (process.env.NODE_ENV !== "production") {
+    const origin = request?.headers.get("origin");
+
+    if (origin) {
+      origins.add(origin);
+    }
+  }
+
+  return [...origins];
+}
+
 export const auth = betterAuth({
   // === BASE DE DATOS ===
   // El adaptador de Prisma conecta Better Auth con tu esquema de base de datos existente.
@@ -43,6 +89,12 @@ export const auth = betterAuth({
     // Opcional: aquí se podrían añadir requisitos de complejidad de contraseña 
     // o configuración de correos de verificación (si se habilita requireEmailVerification).
   },
+
+  // === ORÍGENES DE CONFIANZA (CSRF) ===
+  // Better Auth rechaza con 403 cualquier petición de escritura cuyo `Origin`
+  // no esté en esta lista. Sin esto, abrir la app en 127.0.0.1 o en otro puerto
+  // (por ejemplo, si el 3000 está ocupado) impide iniciar sesión.
+  trustedOrigins: getTrustedOrigins,
 
   // === GESTIÓN DE SESIONES ===
   session: {

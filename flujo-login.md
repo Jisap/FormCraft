@@ -195,7 +195,7 @@ Usuario          LoginForm        authClient       Next.js API      betterAuth  
 | **Hasheo de contraseñas** | betterAuth usa bcrypt/argon2 internamente. Nunca se almacena texto plano.                     |
 | **User enumeration**      | Los errores son genéricos tanto para email inexistente como para contraseña incorrecta.       |
 | **XSS**                   | La cookie es `httpOnly`, por lo que JavaScript no puede leerla ni robarla.                    |
-| **CSRF**                  | betterAuth valida el origen de las peticiones. Requiere que `NEXT_PUBLIC_APP_URL` sea exacta. |
+| **CSRF**                  | betterAuth valida el origen de las peticiones contra `trustedOrigins`. Se aceptan las URLs configuradas, la variante `localhost`/`127.0.0.1` y, en desarrollo, el origen real del navegador. |
 | **Brute force**           | betterAuth incluye rate limiting implícito. En producción, reforzar con Redis/Upstash.        |
 | **HTTPS**                 | Obligatorio en producción para que la flag `secure` de la cookie funcione.                    |
 

@@ -16,19 +16,19 @@ import { createAuthClient } from "better-auth/react";
  * 3. Inferir tipos de TypeScript automáticamente basándose en la configuración del servidor.
  *
  * @environment
- * Requiere la variable de entorno `NEXT_PUBLIC_APP_URL` definida en `.env.local`.
- * El prefijo `NEXT_PUBLIC_` es OBLIGATORIO para que Next.js inyecte esta variable
- * en el código del lado del cliente durante el build.
+ * No requiere una URL absoluta: al no pasar `baseURL`, Better Auth usa el
+ * origen actual del navegador (`/api/auth`). Así el login funciona igual en
+ * `localhost`, `127.0.0.1`, una IP de la LAN o el puerto que asigne Next.js.
  */
 
 // Better Auth generó automáticamente un objeto con métodos tipados. 
 // authClient.signIn.email() no es magia: es un wrapper de fetch que
 // Better Auth construye por ti.
 export const authClient = createAuthClient({
-  // baseURL es crucial: le dice al cliente cuál es la URL absoluta de la aplicación.
-  // Better Auth la utiliza para construir las rutas de las API (ej: /api/auth/sign-in)
-  // y para manejar correctamente las cookies y redirecciones en producción.
-  baseURL: process.env.NEXT_PUBLIC_APP_URL,
+  // Sin `baseURL`, las peticiones se hacen al mismo origen que sirve la app.
+  // Usar `NEXT_PUBLIC_APP_URL` aquí rompía el login cuando el navegador abría
+  // la app desde otro host/puerto (el POST iba a localhost:3000 y el servidor
+  // lo rechazaba con `403 Invalid origin`).
 
   // NOTA: Si en el servidor usas plugins de Better Auth (ej: twoFactor, organization),
   // debes pasarlos también aquí dentro de `plugins: [...]` para que el cliente
