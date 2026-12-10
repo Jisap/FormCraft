@@ -29,9 +29,12 @@
   un conflicto (otra pestaña, el dashboard u otro dispositivo) se muestra el
   aviso y un botón "Recargar"; el autosave no reintenta en bucle. El diálogo de
   título/descripción devuelve la nueva versión para no bloquear el autosave.
+- Cada fila del lienzo incluye un botón de papelera para eliminar el campo sin
+  pasar por el panel de propiedades. El aviso posterior permite deshacerlo con
+  la acción "Deshacer".
 - Tests unitarios del store, del preview de campos, de las operaciones de
-  página, de la sincronización de metadatos y de la versión del borrador
-  (24 nuevos); suite total: 44 tests.
+  página, de la sincronización de metadatos, de la versión del borrador y de la
+  fila del lienzo (26 nuevos); suite total: 46 tests.
 - Fix de Better Auth: `trustedOrigins` acepta las variantes
   `localhost`/`127.0.0.1` y, en desarrollo, el origen real del navegador. El
   cliente de auth ya no usa `NEXT_PUBLIC_APP_URL` como `baseURL`, por lo que el

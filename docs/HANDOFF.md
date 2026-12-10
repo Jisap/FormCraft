@@ -99,7 +99,7 @@ Este archivo es la memoria de continuidad. Antes de retomar, leer también
 ```
 npm run lint       ✅
 npm run typecheck  ✅
-npm test           ✅ 44/44 (6 archivos)
+npm test           ✅ 46/46 (7 archivos)
 npm run build      ✅ (2026-12-10)
 npx prisma validate ✅
 ```

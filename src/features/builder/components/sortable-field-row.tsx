@@ -2,8 +2,9 @@
 
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { GripVertical } from "lucide-react";
+import { GripVertical, Trash2 } from "lucide-react";
 
+import { Button } from "@/components/ui/button";
 import { FieldPreview } from "@/features/builder/components/field-preview";
 import { getFieldDefinition } from "@/features/builder/registry";
 import type { FormField } from "@/lib/validations/form-schema";
@@ -12,12 +13,14 @@ type SortableFieldRowProps = {
   field: FormField;
   selected: boolean;
   onSelect: (id: string) => void;
+  onRemove: (id: string) => void;
 };
 
 export function SortableFieldRow({
   field,
   selected,
   onSelect,
+  onRemove,
 }: SortableFieldRowProps) {
   const definition = getFieldDefinition(field.type);
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } =
@@ -48,22 +51,38 @@ export function SortableFieldRow({
           <GripVertical className="size-4" />
         </button>
         <div className="min-w-0 flex-1">
-          <button
-            type="button"
-            onClick={(event) => {
-              event.stopPropagation();
-              onSelect(field.id);
-            }}
-            className="flex w-full items-start justify-between gap-3 text-left"
-          >
-            <span className="min-w-0">
-              <span className="block truncate text-sm font-medium">{field.label}</span>
-              <span className="block text-xs text-muted-foreground">{definition.label}</span>
-            </span>
-            {field.required ? (
-              <span className="shrink-0 text-xs text-muted-foreground">Obligatorio</span>
-            ) : null}
-          </button>
+          <div className="flex items-start justify-between gap-2">
+            <button
+              type="button"
+              onClick={(event) => {
+                event.stopPropagation();
+                onSelect(field.id);
+              }}
+              className="flex min-w-0 flex-1 items-start justify-between gap-3 text-left"
+            >
+              <span className="min-w-0">
+                <span className="block truncate text-sm font-medium">{field.label}</span>
+                <span className="block text-xs text-muted-foreground">{definition.label}</span>
+              </span>
+              {field.required ? (
+                <span className="shrink-0 text-xs text-muted-foreground">Obligatorio</span>
+              ) : null}
+            </button>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              className="shrink-0 text-muted-foreground hover:text-destructive"
+              aria-label={`Eliminar ${field.label}`}
+              title="Eliminar campo"
+              onClick={(event) => {
+                event.stopPropagation();
+                onRemove(field.id);
+              }}
+            >
+              <Trash2 className="size-3.5" />
+            </Button>
+          </div>
           <div className="mt-2">
             <FieldPreview field={field} />
           </div>

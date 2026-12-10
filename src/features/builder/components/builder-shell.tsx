@@ -250,7 +250,15 @@ function BuilderEditor({ form }: BuilderShellProps) {
   }
 
   function handleRemoveField(fieldId: string) {
+    const removed = fields.find((field) => field.id === fieldId);
     removeField(fieldId);
+
+    if (removed) {
+      toast("Campo eliminado", {
+        description: removed.label,
+        action: { label: "Deshacer", onClick: () => undo() },
+      });
+    }
   }
 
   function handleChangeField(fieldId: string, patch: FieldPatch) {
@@ -451,6 +459,7 @@ function BuilderEditor({ form }: BuilderShellProps) {
                       field={field}
                       selected={field.id === selectedFieldId}
                       onSelect={selectField}
+                      onRemove={handleRemoveField}
                     />
                   ))}
                 </ul>
