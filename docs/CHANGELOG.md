@@ -11,7 +11,11 @@
   `Ctrl/Cmd+Z`, `Ctrl/Cmd+Shift+Z` y `Ctrl/Cmd+Y`.
 - La selección de campo y la página activa forman parte del store; eliminar o
   deshacer un campo inexistente limpia la selección.
-- Tests unitarios del store (7 nuevos); suite total: 26 tests.
+- El lienzo muestra una previsualización real de cada campo (inputs, textarea,
+  desplegable, opciones, encabezado, texto informativo, separador y oculto),
+  con descripción y estado de selección más visible.
+- Tests unitarios del store y del preview de campos (11 nuevos); suite total: 30
+  tests.
 - Fix de Better Auth: `trustedOrigins` acepta las variantes
   `localhost`/`127.0.0.1` y, en desarrollo, el origen real del navegador. El
   cliente de auth ya no usa `NEXT_PUBLIC_APP_URL` como `baseURL`, por lo que el

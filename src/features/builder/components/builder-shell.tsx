@@ -287,7 +287,7 @@ function BuilderEditor({ form }: BuilderShellProps) {
                 <div>
                   <p className="font-medium">Empieza añadiendo un campo</p>
                   <p className="mt-1 text-sm text-muted-foreground">
-                    Selecciona un tipo en el panel izquierdo.
+                    Selecciona un tipo en el panel izquierdo; los cambios se guardan solos.
                   </p>
                 </div>
               </div>
