@@ -45,7 +45,10 @@ export type BuilderStoreState = {
 };
 
 export type BuilderStoreActions = {
-  addField: (type: FieldType) => string | null;
+  addField: (
+    type: FieldType,
+    options?: { pageId?: string; index?: number },
+  ) => string | null;
   removeField: (fieldId: string) => void;
   updateField: (fieldId: string, patch: FieldPatch) => void;
   moveField: (activeId: string, overId: string) => void;
@@ -124,11 +127,20 @@ export function createBuilderStore(formId: string, initialSchema: FormSchema) {
       lastEditKey: null,
       lastEditAt: 0,
 
-      addField(type) {
+      addField(type, options) {
         const { schema, activePageId } = get();
-        const result = addFieldToSchema(schema, type, activePageId);
+        const targetPageId = options?.pageId ?? activePageId;
+        const result = addFieldToSchema(
+          schema,
+          type,
+          targetPageId,
+          options?.index,
+        );
         commit(result.schema, `add:${result.createdFieldId}`);
-        set({ selectedFieldId: result.createdFieldId });
+        set({
+          activePageId: result.pageId || activePageId,
+          selectedFieldId: result.createdFieldId,
+        });
         return result.createdFieldId;
       },
 

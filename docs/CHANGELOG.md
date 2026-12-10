@@ -21,9 +21,12 @@
   reordenar (izquierda/derecha) y eliminar páginas (la última no se puede
   borrar). La página activa determina el lienzo y el destino de los campos
   nuevos; undo/redo valida también la página activa.
+- Arrastrar campos desde el catálogo al lienzo: soltar sobre una fila inserta
+  antes de esa fila y soltar sobre el lienzo vacío añade al final. El clic
+  sigue funcionando para añadir al final de la página activa.
 - Tests unitarios del store, del preview de campos, de las operaciones de
-  página y de la sincronización de metadatos del borrador (20 nuevos); suite
-  total: 40 tests.
+  página y de la sincronización de metadatos del borrador (22 nuevos); suite
+  total: 42 tests.
 - Fix de Better Auth: `trustedOrigins` acepta las variantes
   `localhost`/`127.0.0.1` y, en desarrollo, el origen real del navegador. El
   cliente de auth ya no usa `NEXT_PUBLIC_APP_URL` como `baseURL`, por lo que el

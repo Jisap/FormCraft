@@ -169,4 +169,19 @@ describe("builder store", () => {
     expect(store.getState().schema.pages).toHaveLength(1);
     expect(store.getState().past).toHaveLength(0);
   });
+
+  it("añade un campo en otra página y en el índice indicado", () => {
+    const store = createStore();
+    const first = store.getState().addField("text")!;
+    const secondPage = store.getState().addPage("Página 2");
+    const inserted = store.getState().addField("email", {
+      pageId: secondPage,
+      index: 0,
+    })!;
+
+    expect(store.getState().activePageId).toBe(secondPage);
+    expect(store.getState().selectedFieldId).toBe(inserted);
+    expect(store.getState().schema.pages[1]?.fields[0]?.id).toBe(inserted);
+    expect(store.getState().schema.pages[0]?.fields[0]?.id).toBe(first);
+  });
 });

@@ -8,6 +8,8 @@ import {
   KeyboardSensor,
   PointerSensor,
   closestCenter,
+  useDraggable,
+  useDroppable,
   useSensor,
   useSensors,
   type DragEndEvent,
@@ -17,6 +19,7 @@ import {
   sortableKeyboardCoordinates,
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
 import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
@@ -28,9 +31,13 @@ import { FieldPropertiesPanel } from "@/features/builder/components/field-proper
 import { PagesBar } from "@/features/builder/components/pages-bar";
 import { SortableFieldRow } from "@/features/builder/components/sortable-field-row";
 import type { EditorForm } from "@/features/builder/queries";
-import { countSchemaFields, getFieldCategories } from "@/features/builder/registry";
+import {
+  countSchemaFields,
+  getFieldCategories,
+  type FieldRegistryItem,
+} from "@/features/builder/registry";
 import type { FieldPatch } from "@/features/builder/schema-ops";
-import type { FieldType } from "@/lib/validations/form-schema";
+import type { FieldType, FormSchema } from "@/lib/validations/form-schema";
 import { BuilderStoreProvider, useBuilderStore } from "@/stores/builder-store-provider";
 
 type BuilderShellProps = {
@@ -43,6 +50,71 @@ const PANEL_CLASS =
   "flex min-h-[320px] flex-col rounded-xl border bg-card text-card-foreground";
 
 const AUTOSAVE_DELAY_MS = 1200;
+
+function CatalogFieldButton({
+  item,
+  onAdd,
+}: {
+  item: FieldRegistryItem;
+  onAdd: () => void;
+}) {
+  const { attributes, listeners, setNodeRef, transform, isDragging } =
+    useDraggable({
+      id: `catalog:${item.type}`,
+      data: { kind: "catalog", fieldType: item.type },
+    });
+
+  return (
+    <button
+      ref={setNodeRef}
+      type="button"
+      onClick={onAdd}
+      style={
+        transform ? { transform: CSS.Translate.toString(transform) } : undefined
+      }
+      className={`flex cursor-grab items-start justify-between gap-3 rounded-lg border bg-background px-3 py-2 text-left transition-colors hover:bg-muted/50 active:cursor-grabbing ${
+        isDragging ? "opacity-50" : ""
+      }`}
+      {...listeners}
+      {...attributes}
+    >
+      <span className="min-w-0">
+        <span className="block text-sm font-medium">{item.label}</span>
+        <span className="block text-xs text-muted-foreground">
+          {item.description}
+        </span>
+      </span>
+      <Plus className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+    </button>
+  );
+}
+
+/**
+ * Traduce el elemento sobre el que se suelta un campo del catálogo a la página
+ * e índice de inserción. Soltar sobre una fila inserta antes de esa fila;
+ * soltar sobre el lienzo vacío añade al final.
+ */
+function resolveCatalogTarget(
+  over: DragEndEvent["over"],
+  schema: FormSchema,
+): { pageId: string; index?: number } | null {
+  if (!over) return null;
+
+  const data = over.data.current;
+  if (data?.kind === "canvas" && typeof data.pageId === "string") {
+    return { pageId: data.pageId };
+  }
+
+  const overId = String(over.id);
+  for (const page of schema.pages) {
+    const index = page.fields.findIndex((field) => field.id === overId);
+    if (index >= 0) {
+      return { pageId: page.id, index };
+    }
+  }
+
+  return null;
+}
 
 export function BuilderShell({ form }: BuilderShellProps) {
   return (
@@ -85,6 +157,11 @@ function BuilderEditor({ form }: BuilderShellProps) {
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
   );
+
+  const { setNodeRef: setCanvasRef, isOver } = useDroppable({
+    id: `canvas:${activePage?.id ?? "none"}`,
+    data: { kind: "canvas", pageId: activePage?.id },
+  });
 
   useEffect(() => {
     schemaRef.current = schema;
@@ -168,7 +245,21 @@ function BuilderEditor({ form }: BuilderShellProps) {
 
   function handleDragEnd(event: DragEndEvent) {
     const { active, over } = event;
-    if (!over || active.id === over.id) return;
+    if (!over) return;
+
+    const activeData = active.data.current;
+    if (activeData?.kind === "catalog") {
+      const target = resolveCatalogTarget(over, schema);
+      if (target) {
+        addField(activeData.fieldType as FieldType, target);
+      }
+      return;
+    }
+
+    if (active.id === over.id) return;
+    // Soltar una fila fuera de otra fila (p. ej. sobre el lienzo) no reordena.
+    if (over.data.current?.kind === "canvas") return;
+
     moveField(String(active.id), String(over.id));
   }
 
@@ -264,11 +355,14 @@ function BuilderEditor({ form }: BuilderShellProps) {
 
       <PagesBar />
 
-      <div className="grid gap-4 xl:grid-cols-[280px_minmax(0,1fr)_320px]">
+      <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+        <div className="grid gap-4 xl:grid-cols-[280px_minmax(0,1fr)_320px]">
         <section className={PANEL_CLASS} aria-label="Campos">
           <div className="border-b px-4 py-3">
             <h2 className="text-sm font-semibold">Campos</h2>
-            <p className="text-xs text-muted-foreground">Añade campos al borrador.</p>
+            <p className="text-xs text-muted-foreground">
+              Haz clic o arrastra un campo al lienzo.
+            </p>
           </div>
           <div className="flex flex-1 flex-col gap-4 overflow-auto p-4">
             {categories.map((category) => (
@@ -278,18 +372,11 @@ function BuilderEditor({ form }: BuilderShellProps) {
                 </p>
                 <div className="flex flex-col gap-2">
                   {category.items.map((item) => (
-                    <button
+                    <CatalogFieldButton
                       key={item.type}
-                      type="button"
-                      onClick={() => handleAddField(item.type)}
-                      className="flex items-start justify-between gap-3 rounded-lg border bg-background px-3 py-2 text-left hover:bg-muted/50"
-                    >
-                      <span className="min-w-0">
-                        <span className="block text-sm font-medium">{item.label}</span>
-                        <span className="block text-xs text-muted-foreground">{item.description}</span>
-                      </span>
-                      <Plus className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
-                    </button>
+                      item={item}
+                      onAdd={() => handleAddField(item.type)}
+                    />
                   ))}
                 </div>
               </div>
@@ -300,33 +387,42 @@ function BuilderEditor({ form }: BuilderShellProps) {
         <section className={PANEL_CLASS} aria-label="Lienzo">
           <div className="border-b px-4 py-3">
             <h2 className="text-sm font-semibold">Lienzo</h2>
-            <p className="text-xs text-muted-foreground">Arrastra para reordenar los campos.</p>
+            <p className="text-xs text-muted-foreground">
+              Suelta campos aquí y arrástralos para reordenarlos.
+            </p>
           </div>
-          <div className="flex flex-1 flex-col gap-3 p-4">
+          <div
+            ref={setCanvasRef}
+            className={`flex flex-1 flex-col gap-3 p-4 transition-colors ${
+              isOver ? "bg-primary/5" : ""
+            }`}
+          >
             {fields.length === 0 ? (
-              <div className="flex flex-1 items-center justify-center rounded-lg border border-dashed p-8 text-center">
+              <div
+                className={`flex flex-1 items-center justify-center rounded-lg border border-dashed p-8 text-center transition-colors ${
+                  isOver ? "border-primary bg-primary/5" : ""
+                }`}
+              >
                 <div>
                   <p className="font-medium">Empieza añadiendo un campo</p>
                   <p className="mt-1 text-sm text-muted-foreground">
-                    Selecciona un tipo en el panel izquierdo; los cambios se guardan solos.
+                    Haz clic en un tipo del panel izquierdo o arrástralo hasta aquí.
                   </p>
                 </div>
               </div>
             ) : (
-              <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
-                <SortableContext items={fields.map((field) => field.id)} strategy={verticalListSortingStrategy}>
-                  <ul className="flex flex-col gap-2">
-                    {fields.map((field) => (
-                      <SortableFieldRow
-                        key={field.id}
-                        field={field}
-                        selected={field.id === selectedFieldId}
-                        onSelect={selectField}
-                      />
-                    ))}
-                  </ul>
-                </SortableContext>
-              </DndContext>
+              <SortableContext items={fields.map((field) => field.id)} strategy={verticalListSortingStrategy}>
+                <ul className="flex flex-col gap-2">
+                  {fields.map((field) => (
+                    <SortableFieldRow
+                      key={field.id}
+                      field={field}
+                      selected={field.id === selectedFieldId}
+                      onSelect={selectField}
+                    />
+                  ))}
+                </ul>
+              </SortableContext>
             )}
           </div>
         </section>
@@ -342,7 +438,8 @@ function BuilderEditor({ form }: BuilderShellProps) {
             onRemove={handleRemoveField}
           />
         </section>
-      </div>
+        </div>
+      </DndContext>
 
       <EditFormDetailsDialog
         formId={form.id}

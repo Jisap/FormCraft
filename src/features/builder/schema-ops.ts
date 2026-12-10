@@ -11,17 +11,37 @@ export function addFieldToSchema(
   schema: FormSchema,
   type: FieldType,
   pageId?: string,
-): { schema: FormSchema; createdFieldId: string } {
+  index?: number,
+): { schema: FormSchema; createdFieldId: string; pageId: string } {
   const pageIndex = pageId
     ? schema.pages.findIndex((page) => page.id === pageId)
     : 0;
   const safeIndex = pageIndex >= 0 ? pageIndex : 0;
+  const page = schema.pages[safeIndex];
   const field = createField(type);
-  const pages = schema.pages.map((page, index) =>
-    index === safeIndex ? { ...page, fields: [...page.fields, field] } : page,
+
+  if (!page) {
+    return { schema, createdFieldId: field.id, pageId: "" };
+  }
+
+  const insertAt =
+    index === undefined
+      ? page.fields.length
+      : Math.max(0, Math.min(index, page.fields.length));
+  const fields = [
+    ...page.fields.slice(0, insertAt),
+    field,
+    ...page.fields.slice(insertAt),
+  ];
+  const pages = schema.pages.map((current, currentIndex) =>
+    currentIndex === safeIndex ? { ...current, fields } : current,
   );
 
-  return { schema: { ...schema, pages }, createdFieldId: field.id };
+  return {
+    schema: { ...schema, pages },
+    createdFieldId: field.id,
+    pageId: page.id,
+  };
 }
 
 export function removeFieldFromSchema(

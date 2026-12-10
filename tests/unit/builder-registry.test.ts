@@ -87,6 +87,19 @@ describe("builder schema ops", () => {
     expect(moved.pages[0]?.fields.map((field) => field.id)).toEqual([second, first]);
     expect(formSchema.safeParse(moved).success).toBe(true);
   });
+
+  it("inserta un campo en el índice indicado", () => {
+    const a = addFieldToSchema(baseSchema, "text", "page_1");
+    const b = addFieldToSchema(a.schema, "email", "page_1");
+    const inserted = addFieldToSchema(b.schema, "number", "page_1", 1);
+
+    expect(inserted.schema.pages[0]?.fields.map((field) => field.type)).toEqual([
+      "text",
+      "number",
+      "email",
+    ]);
+    expect(inserted.pageId).toBe("page_1");
+  });
 });
 
 describe("builder page ops", () => {
