@@ -1,49 +1,68 @@
 # Changelog
 
-## 2026-12-09 ? Fase 2 (inicio): constructor/editor
+## 2026-12-10 — Fase 2: estado en Zustand, deshacer/rehacer y fix de login
 
-- Acceso al editor desde `/forms` (acci?n "Editar" y enlace en el t?tulo).
+- Estado de edición del builder migrado a Zustand
+  (`src/stores/builder-store.ts`), con un store por editor creado mediante
+  `BuilderStoreProvider` y reiniciado al cambiar de formulario.
+- Historial de deshacer/rehacer (50 pasos) con agrupación de ediciones rápidas
+  del mismo control y limpieza del futuro al introducir un cambio nuevo.
+- Botones de deshacer/rehacer en la cabecera del editor y atajos
+  `Ctrl/Cmd+Z`, `Ctrl/Cmd+Shift+Z` y `Ctrl/Cmd+Y`.
+- La selección de campo y la página activa forman parte del store; eliminar o
+  deshacer un campo inexistente limpia la selección.
+- Tests unitarios del store (7 nuevos); suite total: 26 tests.
+- Fix de Better Auth: `trustedOrigins` acepta las variantes
+  `localhost`/`127.0.0.1` y, en desarrollo, el origen real del navegador. El
+  cliente de auth ya no usa `NEXT_PUBLIC_APP_URL` como `baseURL`, por lo que el
+  login funciona desde cualquier host/puerto local.
+- Documentación: `docs/BUILDER.md` con arquitectura y reglas, roadmap y
+  handoff actualizados.
+
+## 2026-12-09 — Fase 2 (inicio): constructor/editor
+
+- Acceso al editor desde `/forms` (acción "Editar" y enlace en el título).
 - Ruta protegida `/(dashboard)/editor/[formId]` con carga por `id` + `ownerId`.
 - Shell inicial del builder (Split Editor de 3 paneles: campos, lienzo, propiedades).
 - Registro centralizado de tipos de campo (`src/features/builder/registry.ts`).
-- Operaciones puras sobre `FormSchema` (a?adir, eliminar, actualizar, reordenar).
-- Panel de propiedades editable seg?n tipo de campo.
-- Reordenaci?n de campos con drag & drop (dnd-kit).
+- Operaciones puras sobre `FormSchema` (añadir, eliminar, actualizar, reordenar).
+- Panel de propiedades editable según tipo de campo.
+- Reordenación de campos con drag & drop (dnd-kit).
 - Guardado de borrador con Server Action validada con Zod + autosave (debounce) y guardado manual.
-- Componentes shadcn a?adidos: `textarea`, `switch`.
+- Componentes shadcn añadidos: `textarea`, `switch`.
 - Tests unitarios del builder (registro y operaciones de esquema); suite total: 19 tests.
 
-## 2026-12-08 ? Fase 1: Dashboard y CRUD
+## 2026-12-08 — Fase 1: Dashboard y CRUD
 
-- Rutas de autenticaci?n `/(auth)/login` y `/(auth)/register` con Better Auth.
-- Layout protegido del dashboard con navegaci?n lateral, versi?n m?vil y men?
-  de usuario con cierre de sesi?n.
-- P?ginas `/(dashboard)/dashboard`, `/forms` y `/settings`.
+- Rutas de autenticación `/(auth)/login` y `/(auth)/register` con Better Auth.
+- Layout protegido del dashboard con navegación lateral, versión móvil y menú
+  de usuario con cierre de sesión.
+- Páginas `/(dashboard)/dashboard`, `/forms` y `/settings`.
 - Panel con contadores (formularios, publicados, borradores, respuestas) y
   actividad reciente.
 - CRUD de formularios con Server Actions: crear, renombrar, duplicar y eliminar
-  (con validaci?n Zod y comprobaci?n de propiedad).
-- Listado con b?squeda por t?tulo o slug, estados y acciones por tarjeta.
-- Componentes shadcn a?adidos: input, label, card, dialog, alert-dialog,
+  (con validación Zod y comprobación de propiedad).
+- Listado con búsqueda por título o slug, estados y acciones por tarjeta.
+- Componentes shadcn añadidos: input, label, card, dialog, alert-dialog,
   dropdown-menu, sonner, badge, separator y skeleton.
-- Pruebas unitarias de utilidades (slug, t?tulo duplicado, esquema inicial).
-- E2E de Playwright del flujo completo + configuraci?n `playwright.config.ts`.
+- Pruebas unitarias de utilidades (slug, título duplicado, esquema inicial).
+- E2E de Playwright del flujo completo + configuración `playwright.config.ts`.
 - `DATABASE_URL` ajustada a `uselibpqcompat=true&sslmode=require` para el
   pooler de Supabase tras el certificado autofirmado de la cadena TLS.
 
-## 2026-12-08 ? Fase 0 cerrada (base de datos real)
+## 2026-12-08 — Fase 0 cerrada (base de datos real)
 
 - Base de datos Prisma Postgres/Supabase conectada mediante Supavisor
   (session pooler, `eu-west-1`) con `sslmode=require`.
-- Migraci?n inicial `20261208154419_init` creada y aplicada.
+- Migración inicial `20261208154419_init` creada y aplicada.
 - Registro y login de Better Auth verificados de extremo a extremo contra la
   base real (`/api/auth/sign-up/email`, `/api/auth/sign-in/email`,
   `/api/auth/get-session`).
-- Usuario de prueba eliminado tras la verificaci?n.
-- Documentaci?n de conexi?n actualizada (`docs/DATABASE.md`, `docs/HANDOFF.md`,
+- Usuario de prueba eliminado tras la verificación.
+- Documentación de conexión actualizada (`docs/DATABASE.md`, `docs/HANDOFF.md`,
   `.env.example`).
 
-## 2026-12-08 ? Fase 0
+## 2026-12-08 — Fase 0
 
 - Proyecto Next.js 16.5.1 + React 19.3.1 + TypeScript estricto.
 - Tailwind CSS v4 y shadcn/ui con base Radix (`radix-nova`).
@@ -51,7 +70,7 @@
 - Prisma 7 con generador `prisma-client` y adaptador `@prisma/adapter-pg`.
 - Esquema inicial: User, Session, Account, Verification, Form, FormVersion,
   FormResponse, FormVisit, Media.
-- Better Auth configurado con email/contrase?a y handler en `/api/auth`.
+- Better Auth configurado con email/contraseña y handler en `/api/auth`.
 - Contrato `FormSchema` con Zod y pruebas unitarias.
 - Vitest, Testing Library y Playwright instalados.
-- Estructura modular y documentaci?n base.
+- Estructura modular y documentación base.

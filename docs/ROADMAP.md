@@ -1,6 +1,6 @@
 # Roadmap
 
-## Fase 0 ? Preparaci?n ?
+## Fase 0 — Preparación ✅
 
 - [x] Inicializar Next.js 16 con TypeScript.
 - [x] Configurar Tailwind CSS v4.
@@ -10,61 +10,61 @@
 - [x] Configurar Better Auth (servidor y cliente).
 - [x] Crear estructura modular.
 - [x] Configurar Vitest + Testing Library + Playwright.
-- [x] Documentaci?n base y contrato `FormSchema`.
-- [x] Conectar una base de datos real y ejecutar la primera migraci?n.
+- [x] Documentación base y contrato `FormSchema`.
+- [x] Conectar una base de datos real y ejecutar la primera migración.
 - [x] Probar registro/login de extremo a extremo (requiere base de datos).
 
-## Fase 1 ? Dashboard ?
+## Fase 1 — Dashboard ✅
 
-- [x] Layout principal y navegaci?n.
+- [x] Layout principal y navegación.
 - [x] Listado de formularios.
 - [x] Crear, renombrar, duplicar y eliminar.
 - [x] Criterio: CRUD funcional de formularios.
 
-## Fase 2 ? Constructor (en curso)
+## Fase 2 — Constructor (en curso)
 
 - [x] Split Editor (shell de 3 paneles: campos / lienzo / propiedades).
 - [x] Registro centralizado de campos.
-- [x] Drag & drop y reordenaci?n (dnd-kit, dentro del lienzo).
-- [x] Panel de propiedades contextual (edici?n b?sica por tipo de campo).
-- [x] Guardado autom?tico (debounce + guardado manual de borrador).
-- [ ] Deshacer/rehacer.
-- [ ] Estado de edici?n en Zustand (store dedicado).
-- [ ] Soporte multip?gina en UI.
+- [x] Drag & drop y reordenación (dnd-kit, dentro del lienzo).
+- [x] Panel de propiedades contextual (edición básica por tipo de campo).
+- [x] Guardado automático (debounce + guardado manual de borrador).
+- [x] Deshacer/rehacer (historial con agrupación de ediciones rápidas).
+- [x] Estado de edición en Zustand (store dedicado por editor).
+- [ ] Soporte multipágina en UI.
 - [ ] Control de concurrencia al guardar.
 - [ ] Criterio: formulario creado desde cero y conservado al recargar.
 
-## Fase 3 ? Renderer
+## Fase 3 — Renderer
 
-- [ ] Renderizado din?mico de campos b?sicos.
+- [ ] Renderizado dinámico de campos básicos.
 - [ ] Validaciones y mensajes de error.
-- [ ] Previsualizaci?n y responsive.
-- [ ] Criterio: el mismo esquema funciona en editor y formulario p?blico.
+- [ ] Previsualización y responsive.
+- [ ] Criterio: el mismo esquema funciona en editor y formulario público.
 
-## Fase 4 ? Publicaci?n
+## Fase 4 — Publicación
 
-- [ ] Versionado e instant?neas inmutables.
-- [ ] URL p?blica `/f/[slug]`.
+- [ ] Versionado e instantáneas inmutables.
+- [ ] URL pública `/f/[slug]`.
 - [ ] Publicar/despublicar.
 - [ ] Criterio: un usuario externo completa un formulario publicado.
 
-## Fase 5 ? Respuestas
+## Fase 5 — Respuestas
 
-- [ ] Recepci?n y persistencia.
+- [ ] Recepción y persistencia.
 - [ ] Listado, detalle y filtros.
-- [ ] Exportaci?n CSV.
-- [ ] Criterio: respuestas vinculadas a su versi?n.
+- [ ] Exportación CSV.
+- [ ] Criterio: respuestas vinculadas a su versión.
 
-## Fase 6 ? L?gica condicional
+## Fase 6 — Lógica condicional
 
 - [ ] Constructor de reglas y operadores.
 - [ ] Mostrar/ocultar campos.
-- [ ] Validaci?n de dependencias.
-- [ ] Criterio: reglas funcionan en previsualizaci?n y publicaci?n.
+- [ ] Validación de dependencias.
+- [ ] Criterio: reglas funcionan en previsualización y publicación.
 
-## Fase 7 ? Anal?tica y acabado
+## Fase 7 — Analítica y acabado
 
-- [ ] Visitas y conversi?n.
-- [ ] Gr?ficos con Recharts.
-- [ ] Accesibilidad, optimizaci?n y E2E.
-- [ ] Criterio: aplicaci?n probada y lista para desplegar.
+- [ ] Visitas y conversión.
+- [ ] Gráficos con Recharts.
+- [ ] Accesibilidad, optimización y E2E.
+- [ ] Criterio: aplicación probada y lista para desplegar.
