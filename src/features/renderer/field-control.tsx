@@ -155,7 +155,9 @@ export function FieldControl(props: FieldControlProps) {
     field.type === "email" ||
     field.type === "number" ||
     field.type === "tel" ||
-    field.type === "url"
+    field.type === "url" ||
+    field.type === "date" ||
+    field.type === "time"
   ) {
     const { field: _field, ...rest } = props as InputProps;
     void _field;
@@ -165,6 +167,8 @@ export function FieldControl(props: FieldControlProps) {
       number: "number",
       tel: "tel",
       url: "url",
+      date: "date",
+      time: "time",
     };
     return (
       <Input
@@ -187,7 +191,9 @@ export function isBasicInputField(type: FormField["type"]): boolean {
     type === "email" ||
     type === "number" ||
     type === "tel" ||
-    type === "url"
+    type === "url" ||
+    type === "date" ||
+    type === "time"
   );
 }
 

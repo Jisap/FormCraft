@@ -75,9 +75,10 @@ describe("FieldControl (basic types)", () => {
   });
 
   it("isBasicInputField identifica los tipos basicos", () => {
-    const basics: FieldType[] = ["text", "textarea", "email", "number", "tel", "url"];
+    const basics: FieldType[] = ["text", "textarea", "email", "number", "tel", "url", "date", "time"];
     for (const t of basics) expect(isBasicInputField(t)).toBe(true);
     expect(isBasicInputField("select")).toBe(false);
     expect(isBasicInputField("heading")).toBe(false);
   });
 });
+
