@@ -48,6 +48,7 @@ export function FieldControl(props: FieldControlProps) {
 
   if (field.type === "textarea") {
     const { field: _field, ...rest } = props as TextareaProps;
+    void _field;
     return (
       <Textarea
         {...rest}
@@ -60,6 +61,7 @@ export function FieldControl(props: FieldControlProps) {
 
   if (field.type === "select") {
     const { field: _field, ...rest } = props as SelectProps;
+    void _field;
     const options = field.options ?? [];
     const placeholder = readString(field.settings.placeholder);
     return (
@@ -122,7 +124,6 @@ export function FieldControl(props: FieldControlProps) {
         role="group"
         aria-labelledby={`${props.id}-label`}
         aria-describedby={common["aria-describedby"]}
-        aria-invalid={common["aria-invalid"]}
         className="flex flex-col gap-2"
       >
         {options.length === 0 ? (
@@ -138,6 +139,7 @@ export function FieldControl(props: FieldControlProps) {
                 name={name}
                 value={option.value}
                 disabled={common.disabled}
+                aria-invalid={common["aria-invalid"]}
                 className="size-4 accent-primary"
               />
               <span>{option.label}</span>
@@ -156,6 +158,7 @@ export function FieldControl(props: FieldControlProps) {
     field.type === "url"
   ) {
     const { field: _field, ...rest } = props as InputProps;
+    void _field;
     const typeMap: Record<string, string> = {
       text: "text",
       email: "email",

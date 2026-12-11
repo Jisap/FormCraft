@@ -68,8 +68,8 @@ describe("FieldControl (basic types)", () => {
     expect(input).toHaveAttribute("aria-describedby", "err");
   });
 
-  it("devuelve null para tipos no basicos todavia", () => {
-    const field = makeField("select", { id: "f8" });
+  it("devuelve null para tipos de layout/no soportados aun como input basico", () => {
+    const field = makeField("heading", { id: "f8" });
     const { container } = render(<FieldControl field={field} id="f8" />);
     expect(container).toBeEmptyDOMElement();
   });

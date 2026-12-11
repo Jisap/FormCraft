@@ -29,6 +29,7 @@ import { saveDraftSchema } from "@/features/builder/actions";
 import { EditFormDetailsDialog } from "@/features/builder/components/edit-form-details-dialog";
 import { FieldPropertiesPanel } from "@/features/builder/components/field-properties-panel";
 import { PagesBar } from "@/features/builder/components/pages-bar";
+import { PreviewFormDialog } from "@/features/builder/components/preview-form-dialog";
 import { SortableFieldRow } from "@/features/builder/components/sortable-field-row";
 import type { EditorForm } from "@/features/builder/queries";
 import {
@@ -376,6 +377,7 @@ function BuilderEditor({ form }: BuilderShellProps) {
           <Badge variant="outline">
             {fieldCount} campo{fieldCount === 1 ? "" : "s"}
           </Badge>
+          <PreviewFormDialog schema={schema} />
           <Button
             size="sm"
             variant="outline"
@@ -495,3 +497,4 @@ function BuilderEditor({ form }: BuilderShellProps) {
     </div>
   );
 }
+

@@ -254,7 +254,6 @@ function FieldBlock({ field, register, control, error }: FieldBlockProps) {
                 role="group"
                 aria-labelledby={`${controlId}-label`}
                 aria-describedby={describedBy}
-                aria-invalid={error ? true : undefined}
                 className="flex flex-col gap-2"
               >
                 {(field.options ?? []).length === 0 ? (
@@ -344,3 +343,4 @@ function buildDefaultValues(schema: FormSchema): Record<string, unknown> {
   }
   return values;
 }
+
