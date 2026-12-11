@@ -43,12 +43,12 @@ function fieldValueSchema(field: FormField): z.ZodTypeAny {
     }
     case "checkbox": {
       const values = optionValues(field);
-      let arr = z.array(z.string());
+      let arr: z.ZodTypeAny = z.array(z.string());
       if (values.length > 0) {
         arr = z.array(z.enum(values as [string, ...string[]]));
       }
       if (field.required) {
-        return arr.min(1, "Selecciona al menos una opcion");
+        return (arr as z.ZodArray<z.ZodString>).min(1, "Selecciona al menos una opcion");
       }
       return arr.default([]);
     }
