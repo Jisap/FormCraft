@@ -19,7 +19,10 @@ type InputProps = BaseProps &
 type TextareaProps = BaseProps &
   Omit<ComponentPropsWithoutRef<"textarea">, keyof BaseProps>;
 
-export type FieldControlProps = InputProps | TextareaProps;
+type SelectProps = BaseProps &
+  Omit<ComponentPropsWithoutRef<"select">, keyof BaseProps>;
+
+export type FieldControlProps = InputProps | TextareaProps | SelectProps;
 
 function readString(value: unknown): string {
   return typeof value === "string" ? value : "";
@@ -28,8 +31,8 @@ function readString(value: unknown): string {
 /**
  * Control interactivo para un campo del formulario.
  *
- * Renderiza el input real segun el tipo de campo. La validacion y el estado
- * se conectan desde el formulario padre (React Hook Form en pasos siguientes).
+ * Renderiza el control real segun el tipo de campo. La validacion y el estado
+ * se conectan desde el formulario padre (React Hook Form).
  */
 export function FieldControl(props: FieldControlProps) {
   const { field } = props;
@@ -52,6 +55,96 @@ export function FieldControl(props: FieldControlProps) {
         rows={4}
         placeholder={readString(field.settings.placeholder)}
       />
+    );
+  }
+
+  if (field.type === "select") {
+    const { field: _field, ...rest } = props as SelectProps;
+    const options = field.options ?? [];
+    const placeholder = readString(field.settings.placeholder);
+    return (
+      <select
+        {...rest}
+        {...common}
+        defaultValue={rest.defaultValue ?? ""}
+        className="h-9 w-full rounded-lg border border-input bg-transparent px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive"
+      >
+        <option value="">{placeholder || "Selecciona una opcion"}</option>
+        {options.map((option) => (
+          <option key={option.id} value={option.value}>
+            {option.label}
+          </option>
+        ))}
+      </select>
+    );
+  }
+
+  if (field.type === "radio") {
+    const options = field.options ?? [];
+    const name = common.name;
+    return (
+      <div
+        role="radiogroup"
+        aria-labelledby={`${props.id}-label`}
+        aria-describedby={common["aria-describedby"]}
+        aria-invalid={common["aria-invalid"]}
+        className="flex flex-col gap-2"
+      >
+        {options.length === 0 ? (
+          <p className="text-sm text-muted-foreground">Sin opciones</p>
+        ) : (
+          options.map((option) => (
+            <label
+              key={option.id}
+              className="flex items-center gap-2 text-sm"
+            >
+              <input
+                type="radio"
+                name={name}
+                value={option.value}
+                disabled={common.disabled}
+                required={field.required}
+                className="size-4 accent-primary"
+              />
+              <span>{option.label}</span>
+            </label>
+          ))
+        )}
+      </div>
+    );
+  }
+
+  if (field.type === "checkbox") {
+    const options = field.options ?? [];
+    const name = common.name;
+    return (
+      <div
+        role="group"
+        aria-labelledby={`${props.id}-label`}
+        aria-describedby={common["aria-describedby"]}
+        aria-invalid={common["aria-invalid"]}
+        className="flex flex-col gap-2"
+      >
+        {options.length === 0 ? (
+          <p className="text-sm text-muted-foreground">Sin opciones</p>
+        ) : (
+          options.map((option) => (
+            <label
+              key={option.id}
+              className="flex items-center gap-2 text-sm"
+            >
+              <input
+                type="checkbox"
+                name={name}
+                value={option.value}
+                disabled={common.disabled}
+                className="size-4 accent-primary"
+              />
+              <span>{option.label}</span>
+            </label>
+          ))
+        )}
+      </div>
     );
   }
 
@@ -93,4 +186,8 @@ export function isBasicInputField(type: FormField["type"]): boolean {
     type === "tel" ||
     type === "url"
   );
+}
+
+export function isChoiceField(type: FormField["type"]): boolean {
+  return type === "select" || type === "radio" || type === "checkbox";
 }
