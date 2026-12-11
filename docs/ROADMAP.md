@@ -1,6 +1,6 @@
-# Roadmap
+﻿# Roadmap
 
-## Fase 0 — Preparación ✅
+## Fase 0 â€” PreparaciÃ³n âœ…
 
 - [x] Inicializar Next.js 16 con TypeScript.
 - [x] Configurar Tailwind CSS v4.
@@ -10,62 +10,63 @@
 - [x] Configurar Better Auth (servidor y cliente).
 - [x] Crear estructura modular.
 - [x] Configurar Vitest + Testing Library + Playwright.
-- [x] Documentación base y contrato `FormSchema`.
-- [x] Conectar una base de datos real y ejecutar la primera migración.
+- [x] DocumentaciÃ³n base y contrato `FormSchema`.
+- [x] Conectar una base de datos real y ejecutar la primera migraciÃ³n.
 - [x] Probar registro/login de extremo a extremo (requiere base de datos).
 
-## Fase 1 — Dashboard ✅
+## Fase 1 â€” Dashboard âœ…
 
-- [x] Layout principal y navegación.
+- [x] Layout principal y navegaciÃ³n.
 - [x] Listado de formularios.
 - [x] Crear, renombrar, duplicar y eliminar.
 - [x] Criterio: CRUD funcional de formularios.
 
-## Fase 2 — Constructor (en curso)
+## Fase 2 â€” Constructor (en curso)
 
 - [x] Split Editor (shell de 3 paneles: campos / lienzo / propiedades).
 - [x] Registro centralizado de campos.
-- [x] Drag & drop y reordenación (dnd-kit, dentro del lienzo).
-- [x] Panel de propiedades contextual (edición básica por tipo de campo).
-- [x] Guardado automático (debounce + guardado manual de borrador).
-- [x] Deshacer/rehacer (historial con agrupación de ediciones rápidas).
-- [x] Estado de edición en Zustand (store dedicado por editor).
-- [x] Soporte multipágina en UI.
-- [x] Arrastrar campos del catálogo al lienzo (inserción en la posición soltada).
+- [x] Drag & drop y reordenaciÃ³n (dnd-kit, dentro del lienzo).
+- [x] Panel de propiedades contextual (ediciÃ³n bÃ¡sica por tipo de campo).
+- [x] Guardado automÃ¡tico (debounce + guardado manual de borrador).
+- [x] Deshacer/rehacer (historial con agrupaciÃ³n de ediciones rÃ¡pidas).
+- [x] Estado de ediciÃ³n en Zustand (store dedicado por editor).
+- [x] Soporte multipÃ¡gina en UI.
+- [x] Arrastrar campos del catÃ¡logo al lienzo (inserciÃ³n en la posiciÃ³n soltada).
 - [x] Control de concurrencia al guardar.
 - [x] Criterio: formulario creado desde cero y conservado al recargar.
 
-## Fase 3 — Renderer
+## Fase 3 - Renderer (en curso)
 
-- [ ] Renderizado dinámico de campos básicos.
-- [ ] Validaciones y mensajes de error.
-- [ ] Previsualización y responsive.
-- [ ] Criterio: el mismo esquema funciona en editor y formulario público.
+- [x] Renderizado dinamico de campos basicos.
+- [x] Validaciones y mensajes de error.
+- [x] Previsualizacion (dialogo desde el editor) y soporte responsive base.
+- [ ] Ruta publica `/f/[slug]` y publicacion (Fase 4).
+- [ ] Criterio: el mismo esquema funciona en editor y formulario publico.
+## Fase 4 â€” PublicaciÃ³n
 
-## Fase 4 — Publicación
-
-- [ ] Versionado e instantáneas inmutables.
-- [ ] URL pública `/f/[slug]`.
+- [ ] Versionado e instantÃ¡neas inmutables.
+- [ ] URL pÃºblica `/f/[slug]`.
 - [ ] Publicar/despublicar.
 - [ ] Criterio: un usuario externo completa un formulario publicado.
 
-## Fase 5 — Respuestas
+## Fase 5 â€” Respuestas
 
-- [ ] Recepción y persistencia.
+- [ ] RecepciÃ³n y persistencia.
 - [ ] Listado, detalle y filtros.
-- [ ] Exportación CSV.
-- [ ] Criterio: respuestas vinculadas a su versión.
+- [ ] ExportaciÃ³n CSV.
+- [ ] Criterio: respuestas vinculadas a su versiÃ³n.
 
-## Fase 6 — Lógica condicional
+## Fase 6 â€” LÃ³gica condicional
 
 - [ ] Constructor de reglas y operadores.
 - [ ] Mostrar/ocultar campos.
-- [ ] Validación de dependencias.
-- [ ] Criterio: reglas funcionan en previsualización y publicación.
+- [ ] ValidaciÃ³n de dependencias.
+- [ ] Criterio: reglas funcionan en previsualizaciÃ³n y publicaciÃ³n.
 
-## Fase 7 — Analítica y acabado
+## Fase 7 â€” AnalÃ­tica y acabado
 
-- [ ] Visitas y conversión.
-- [ ] Gráficos con Recharts.
-- [ ] Accesibilidad, optimización y E2E.
-- [ ] Criterio: aplicación probada y lista para desplegar.
+- [ ] Visitas y conversiÃ³n.
+- [ ] GrÃ¡ficos con Recharts.
+- [ ] Accesibilidad, optimizaciÃ³n y E2E.
+- [ ] Criterio: aplicaciÃ³n probada y lista para desplegar.
+
