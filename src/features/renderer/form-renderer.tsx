@@ -10,7 +10,7 @@ import {
   FieldControl,
   isBasicInputField,
 } from "@/features/renderer/field-control";
-import { buildFormResponseSchema } from "@/features/renderer/response-schema";
+import { buildFormResponseSchema } from "@/lib/validations/form-response";
 import type { FormField, FormSchema } from "@/lib/validations/form-schema";
 
 function readString(value: unknown): string {
@@ -72,10 +72,20 @@ export function FormRenderer({
   });
 
   const [submitted, setSubmitted] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
   async function handleValid(values: Record<string, unknown>) {
-    await onSubmit?.(values);
-    setSubmitted(true);
+    setSubmitError(null);
+    try {
+      await onSubmit?.(values);
+      setSubmitted(true);
+    } catch (error) {
+      setSubmitError(
+        error instanceof Error && error.message
+          ? error.message
+          : "No se pudo enviar el formulario. Inténtalo de nuevo.",
+      );
+    }
   }
 
   function handleInvalid(formErrors: typeof errors) {
@@ -168,6 +178,15 @@ export function FormRenderer({
           </div>
         </section>
       ))}
+
+      {submitError ? (
+        <p
+          role="alert"
+          className="rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive"
+        >
+          {submitError}
+        </p>
+      ) : null}
 
       {paginated ? (
         <div className="flex flex-wrap items-center justify-between gap-3">

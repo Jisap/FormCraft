@@ -23,7 +23,7 @@ El renderer no confía en el JSON: la página o el editor validan con
 | --- | --- |
 | `src/features/renderer/form-renderer.tsx` | Componente cliente: estructura, RHF, envío y errores |
 | `src/features/renderer/field-control.tsx` | Control interactivo por tipo (fuente única de UI de campos) |
-| `src/features/renderer/response-schema.ts` | Zod de respuestas derivado del esquema |
+| `src/lib/validations/form-response.ts` | Zod de respuestas derivado del esquema |
 
 `FormRenderer` reutiliza `FieldControl` para los campos de entrada: no duplica
 inputs, selects ni radios. Los campos de elección múltiple (`checkbox`) se
@@ -51,6 +51,10 @@ desincronizaciones entre el contrato, el registro y el renderer.
 
 El formulario usa `mode: "onBlur"` y `noValidate`; los errores se muestran con
 `role="alert"` y quedan asociados al control con `aria-describedby`.
+
+`onSubmit` puede lanzar un error (por ejemplo, si el servidor rechaza la
+respuesta). El renderer lo captura, muestra el mensaje en un `role="alert"` y no
+marca el formulario como enviado, de modo que se puede reintentar.
 
 ## Accesibilidad
 

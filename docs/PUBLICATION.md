@@ -41,14 +41,31 @@ y `hidden`). Los controles están en
   `slug` + `status = PUBLISHED` + `publishedVersionId` no nulo.
 - Valida la versión guardada con `formSchema`; si falla o no existe, `notFound()`.
 - La consulta se memoiza con `cache` entre `generateMetadata` y la página.
-- Renderiza el mismo `FormRenderer` en modo paginado.
+- Renderiza el mismo `FormRenderer` en modo paginado, a través del componente
+  cliente `PublicForm` (`src/app/f/[slug]/public-form.tsx`).
 - `not-found.tsx` ofrece un 404 propio con enlace a la portada.
 
 El formulario público no importa el Builder ni Zustand y no expone datos del
 propietario.
 
+## Respuestas
+
+`submitFormResponse` (`src/features/publication/actions.ts`) es una Server Action
+pública que:
+
+1. Recibe `{ slug, answers }`; el cliente nunca elige la versión.
+2. Resuelve el formulario `PUBLISHED` y su `publishedVersion` por `slug`.
+3. Valida el esquema guardado con `formSchema` y las respuestas con
+   `buildFormResponseSchema` (`src/lib/validations/form-response.ts`).
+4. Crea un `FormResponse` con `formId` y `formVersionId` de esa versión.
+
+Ventajas del modelo: cada respuesta queda ligada a la versión exacta que vio la
+persona, aunque el formulario se republique después. Se rechazan payloads no
+objeto y mayores de 256 KB. Si el server action devuelve error, `PublicForm`
+lanza una excepción y el renderer muestra el mensaje sin marcar éxito.
+
 ## Pendiente
 
-- Persistencia de respuestas (Fase 5).
 - Registro de visitas y métricas.
 - Rate limiting, honeypot/captcha y cabeceras de seguridad.
+- Gestión/exportación de respuestas desde el dashboard.

@@ -2,7 +2,7 @@
 
 import { createField } from "@/features/builder/registry";
 import { formSchema, type FormSchema } from "@/lib/validations/form-schema";
-import { buildFormResponseSchema, buildPageResponseSchema } from "@/features/renderer/response-schema";
+import { buildFormResponseSchema, buildPageResponseSchema } from "@/lib/validations/form-response";
 
 function makeSchema(fields: ReturnType<typeof createField>[]): FormSchema {
   return formSchema.parse({

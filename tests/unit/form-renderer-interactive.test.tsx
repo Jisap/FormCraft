@@ -50,6 +50,20 @@ describe("FormRenderer (interactivo)", () => {
     expect(await screen.findByText("Gracias por responder")).toBeInTheDocument();
   });
 
+  it("muestra el error del servidor y no marca exito", async () => {
+    const user = userEvent.setup();
+    const onSubmit = vi.fn().mockRejectedValueOnce(new Error("No se pudo enviar el formulario."));
+    render(<FormRenderer schema={makeSchema()} onSubmit={onSubmit} />);
+
+    await user.type(screen.getByLabelText(/Nombre/), "Ana");
+    await user.click(screen.getByRole("button", { name: "Enviar" }));
+
+    expect(
+      await screen.findByText("No se pudo enviar el formulario."),
+    ).toBeInTheDocument();
+    expect(screen.queryByText("Gracias por responder")).not.toBeInTheDocument();
+  });
+
   it("valida formato de email", async () => {
     const user = userEvent.setup();
     render(<FormRenderer schema={makeSchema()} />);
