@@ -24,7 +24,7 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-Configurar `playwright.config.ts` al empezar la Fase 1.
+`playwright.config.ts` ya está configurado (ver `tests/e2e/dashboard.spec.ts`).
 
 ## Criterios
 

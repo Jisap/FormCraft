@@ -13,5 +13,7 @@ Requisitos transversales (ver `MASTER_PLAN.md`):
 - Los formularios públicos no ejecutan código ni interpretan HTML/JS de
   usuarios.
 
-Pendiente para las fases 4–5: definir política de rate limiting, captcha o
-honeypot, y cabeceras de seguridad.
+Pendiente para las fases 5–7: definir política de rate limiting, captcha o
+honeypot, y cabeceras de seguridad. La recepción de respuestas públicas ya
+valida el esquema en servidor y limita el tamaño del payload (256 KB), pero
+todavía no hay anti-spam ni cuotas por IP.
