@@ -18,6 +18,7 @@ postgresql://postgres.<ref>:<password>@aws-0-<region>.pooler.supabase.com:5432/p
   migraciones.
 - La contraseña solo vive en `.env`; nunca en el repositorio.
 - Migración inicial aplicada: `prisma/migrations/20261208154419_init`.
+- Publicación: `prisma/migrations/20261212155000_add_published_version`.
 
 ## Entidades
 
@@ -34,10 +35,12 @@ con el usuario. `Session.token` es único.
 ### Form
 
 `id`, `title`, `description`, `slug` (único), `status`, `ownerId`,
-`draftSchema` (JSON), `createdAt`, `updatedAt`.
+`draftSchema` (JSON), `publishedVersionId` (único), `createdAt`, `updatedAt`.
 
 - `status`: `DRAFT` | `PUBLISHED` | `ARCHIVED`.
 - El borrador editable vive en `draftSchema`.
+- `publishedVersionId` apunta a la `FormVersion` visible en `/f/[slug]`. Es
+  nulable y único; al borrar la versión queda en `NULL` (`SetNull`).
 - `ownerId` → `User` con borrado en cascada.
 
 ### FormVersion

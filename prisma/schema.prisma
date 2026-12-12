@@ -94,14 +94,17 @@ model Form {
   ownerId     String
 
   /// Borrador editable. Solo las versiones publicadas son inmutables.
-  draftSchema Json?
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  draftSchema        Json?
+  /// Version publicada actualmente visible en `/f/[slug]`.
+  publishedVersionId String?  @unique
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
 
-  owner     User           @relation(fields: [ownerId], references: [id], onDelete: Cascade)
-  versions  FormVersion[]
-  responses FormResponse[]
-  visits    FormVisit[]
+  owner            User           @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  versions         FormVersion[]  @relation("FormVersions")
+  publishedVersion FormVersion?   @relation("PublishedVersion", fields: [publishedVersionId], references: [id], onDelete: SetNull)
+  responses        FormResponse[]
+  visits           FormVisit[]
 
   @@index([ownerId])
   @@index([slug])
@@ -115,9 +118,10 @@ model FormVersion {
   publishedAt DateTime @default(now())
   createdAt   DateTime @default(now())
 
-  form      Form           @relation(fields: [formId], references: [id], onDelete: Cascade)
-  responses FormResponse[]
-  visits    FormVisit[]
+  form            Form           @relation("FormVersions", fields: [formId], references: [id], onDelete: Cascade)
+  publishedByForm Form?          @relation("PublishedVersion")
+  responses       FormResponse[]
+  visits          FormVisit[]
 
   @@unique([formId, version])
   @@index([formId])
