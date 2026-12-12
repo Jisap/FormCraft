@@ -23,6 +23,11 @@ export type FormRendererProps = {
   pageId?: string;
   /** Muestra todas las paginas en secuencia (modo preview completo). */
   showAllPages?: boolean;
+  /**
+   * Navegacion paso a paso entre paginas. Solo tiene efecto con mas de una
+   * pagina; el envio final valida el formulario completo.
+   */
+  paginate?: boolean;
   /** Callback con los valores validados. Si no se pasa, solo muestra exito local. */
   onSubmit?: (values: Record<string, unknown>) => Promise<void> | void;
 };
@@ -30,8 +35,22 @@ export type FormRendererProps = {
 /**
  * Renderiza un FormSchema como formulario interactivo con validacion.
  */
-export function FormRenderer({ schema, pageId, showAllPages, onSubmit }: FormRendererProps) {
-  const pages = showAllPages
+export function FormRenderer({
+  schema,
+  pageId,
+  showAllPages,
+  paginate,
+  onSubmit,
+}: FormRendererProps) {
+  const paginated = Boolean(paginate) && schema.pages.length > 1;
+  const initialPageIndex = Math.max(
+    0,
+    pageId ? schema.pages.findIndex((p) => p.id === pageId) : 0,
+  );
+  const [currentPageIndex, setCurrentPageIndex] = useState(initialPageIndex);
+  const safePageIndex = Math.min(currentPageIndex, schema.pages.length - 1);
+
+  const pages = showAllPages || paginated
     ? schema.pages
     : [schema.pages.find((p) => p.id === pageId) ?? schema.pages[0]].filter(
         (p): p is NonNullable<typeof p> => Boolean(p),
@@ -42,6 +61,8 @@ export function FormRenderer({ schema, pageId, showAllPages, onSubmit }: FormRen
     register,
     control,
     handleSubmit,
+    trigger,
+    setFocus,
     formState: { errors, isSubmitting },
   } = useForm<Record<string, unknown>>({
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -57,6 +78,37 @@ export function FormRenderer({ schema, pageId, showAllPages, onSubmit }: FormRen
     setSubmitted(true);
   }
 
+  function handleInvalid(formErrors: typeof errors) {
+    if (!paginated) return;
+
+    const firstErrorId = Object.keys(formErrors)[0];
+    if (!firstErrorId) return;
+
+    const errorPageIndex = schema.pages.findIndex((page) =>
+      page.fields.some((field) => field.id === firstErrorId),
+    );
+    if (errorPageIndex < 0) return;
+
+    setCurrentPageIndex(errorPageIndex);
+    // El campo puede estar en una pagina oculta: enfocarlo tras el render.
+    window.setTimeout(() => setFocus(firstErrorId), 0);
+  }
+
+  async function handleNextPage() {
+    const page = schema.pages[safePageIndex];
+    const fieldIds = page.fields
+      .filter((field) => field.type !== "heading" && field.type !== "info" && field.type !== "divider")
+      .map((field) => field.id);
+    const valid = await trigger(fieldIds);
+    if (valid) {
+      setCurrentPageIndex((index) => Math.min(index + 1, schema.pages.length - 1));
+    }
+  }
+
+  function handlePreviousPage() {
+    setCurrentPageIndex((index) => Math.max(index - 1, 0));
+  }
+
   if (submitted) {
     return (
       <div className="flex flex-col gap-2 rounded-lg border bg-card p-6 text-center">
@@ -66,8 +118,15 @@ export function FormRenderer({ schema, pageId, showAllPages, onSubmit }: FormRen
     );
   }
 
+  const isFirstPage = safePageIndex === 0;
+  const isLastPage = safePageIndex >= schema.pages.length - 1;
+
   return (
-    <form className="flex flex-col gap-6" onSubmit={handleSubmit(handleValid)} noValidate>
+    <form
+      className="flex flex-col gap-6"
+      onSubmit={handleSubmit(handleValid, handleInvalid)}
+      noValidate
+    >
       <div className="flex flex-col gap-1">
         <h2 className="text-2xl font-semibold tracking-tight">{schema.title}</h2>
         {schema.description ? (
@@ -76,11 +135,16 @@ export function FormRenderer({ schema, pageId, showAllPages, onSubmit }: FormRen
       </div>
 
       {pages.map((page, pageIndex) => (
-        <section key={page.id} className="flex flex-col gap-5">
+        <section
+          key={page.id}
+          data-page-id={page.id}
+          className="flex flex-col gap-5"
+          hidden={paginated && pages.length > 1 && pageIndex !== safePageIndex}
+        >
           {schema.pages.length > 1 ? (
             <div className="flex flex-col gap-0.5">
               <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                Pagina {showAllPages ? pageIndex + 1 : schema.pages.findIndex((p) => p.id === page.id) + 1} de {schema.pages.length}
+                Pagina {showAllPages || paginated ? pageIndex + 1 : schema.pages.findIndex((p) => p.id === page.id) + 1} de {schema.pages.length}
               </p>
               <h3 className="text-base font-medium">{page.title}</h3>
             </div>
@@ -100,11 +164,36 @@ export function FormRenderer({ schema, pageId, showAllPages, onSubmit }: FormRen
         </section>
       ))}
 
-      <div>
-        <Button type="submit" disabled={isSubmitting}>
-          {isSubmitting ? "Enviando..." : schema.settings.submitLabel}
-        </Button>
-      </div>
+      {paginated ? (
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={handlePreviousPage}
+            disabled={isFirstPage || isSubmitting}
+          >
+            Anterior
+          </Button>
+          <p className="text-xs text-muted-foreground" aria-live="polite">
+            Paso {safePageIndex + 1} de {schema.pages.length}
+          </p>
+          {isLastPage ? (
+            <Button type="submit" disabled={isSubmitting}>
+              {isSubmitting ? "Enviando..." : schema.settings.submitLabel}
+            </Button>
+          ) : (
+            <Button type="button" onClick={handleNextPage} disabled={isSubmitting}>
+              Siguiente
+            </Button>
+          )}
+        </div>
+      ) : (
+        <div>
+          <Button type="submit" disabled={isSubmitting}>
+            {isSubmitting ? "Enviando..." : schema.settings.submitLabel}
+          </Button>
+        </div>
+      )}
     </form>
   );
 }

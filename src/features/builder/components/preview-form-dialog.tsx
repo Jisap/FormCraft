@@ -42,7 +42,7 @@ export function PreviewFormDialog({ schema }: PreviewFormDialogProps) {
           </DialogDescription>
         </DialogHeader>
         <div className="pt-2">
-          <FormRenderer schema={schema} showAllPages />
+          <FormRenderer schema={schema} paginate />
         </div>
       </DialogContent>
     </Dialog>

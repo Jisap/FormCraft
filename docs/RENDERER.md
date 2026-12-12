@@ -55,12 +55,17 @@ El formulario usa `mode: "onBlur"` y `noValidate`; los errores se muestran con
 ## Previsualización
 
 `PreviewFormDialog` (builder) monta el mismo `FormRenderer` con el borrador
-actual. No persiste respuestas ni publica: el submit solo muestra el
-`successMessage` local.
+actual en modo paginado (`paginate`). No persiste respuestas ni publica: el
+submit solo muestra el `successMessage` local.
+
+La paginación mantiene todas las páginas montadas (ocultas) para que RHF
+registre todos los campos. "Siguiente" valida solo la página actual; el envío
+final valida el formulario completo y, si hay errores en otra página, salta a
+la primera que los contenga.
 
 ## Límites actuales
 
 - Sin lógica condicional (Fase 6).
-- Sin ruta pública ni persistencia de respuestas todavía (Fases 4–5).
-- La navegación multipágina del renderer muestra todas las páginas en
-  secuencia.
+- La ruta pública y la persistencia de respuestas llegan en las fases 4–5.
+- La navegación multipágina está disponible con `paginate`; sin ella el
+  renderer muestra todas las páginas en secuencia.
