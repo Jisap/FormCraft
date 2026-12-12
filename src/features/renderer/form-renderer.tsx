@@ -5,9 +5,11 @@ import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
+import {
+  FieldControl,
+  isBasicInputField,
+} from "@/features/renderer/field-control";
 import { buildFormResponseSchema } from "@/features/renderer/response-schema";
 import type { FormField, FormSchema } from "@/lib/validations/form-schema";
 
@@ -133,7 +135,7 @@ function FieldBlock({ field, register, control, error }: FieldBlockProps) {
   }
 
   if (field.type === "hidden") {
-    return <input type="hidden" {...register(field.id)} />;
+    return <input id={`field-${field.id}`} type="hidden" {...register(field.id)} />;
   }
 
   const controlId = `field-${field.id}`;
@@ -160,79 +162,18 @@ function FieldBlock({ field, register, control, error }: FieldBlockProps) {
     </p>
   ) : null;
 
-  const placeholder = readString(field.settings.placeholder);
-
-  if (field.type === "textarea") {
+  if (isBasicInputField(field.type) || field.type === "select" || field.type === "radio") {
     return (
       <div className="flex flex-col gap-1.5">
         {label}
         {description}
-        <Textarea
+        <FieldControl
+          field={field}
           id={controlId}
-          rows={4}
-          placeholder={placeholder}
           aria-invalid={error ? true : undefined}
           aria-describedby={describedBy}
           {...register(field.id)}
         />
-        {errorEl}
-      </div>
-    );
-  }
-
-  if (field.type === "select") {
-    return (
-      <div className="flex flex-col gap-1.5">
-        {label}
-        {description}
-        <select
-          id={controlId}
-          aria-invalid={error ? true : undefined}
-          aria-describedby={describedBy}
-          className="h-9 w-full rounded-lg border border-input bg-transparent px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive"
-          defaultValue=""
-          {...register(field.id)}
-        >
-          <option value="">{placeholder || "Selecciona una opcion"}</option>
-          {(field.options ?? []).map((option) => (
-            <option key={option.id} value={option.value}>
-              {option.label}
-            </option>
-          ))}
-        </select>
-        {errorEl}
-      </div>
-    );
-  }
-
-  if (field.type === "radio") {
-    return (
-      <div className="flex flex-col gap-1.5">
-        {label}
-        {description}
-        <div
-          role="radiogroup"
-          aria-labelledby={`${controlId}-label`}
-          aria-describedby={describedBy}
-          aria-invalid={error ? true : undefined}
-          className="flex flex-col gap-2"
-        >
-          {(field.options ?? []).length === 0 ? (
-            <p className="text-sm text-muted-foreground">Sin opciones</p>
-          ) : (
-            (field.options ?? []).map((option) => (
-              <label key={option.id} className="flex items-center gap-2 text-sm">
-                <input
-                  type="radio"
-                  value={option.value}
-                  className="size-4 accent-primary"
-                  {...register(field.id)}
-                />
-                <span>{option.label}</span>
-              </label>
-            ))
-          )}
-        </div>
         {errorEl}
       </div>
     );
@@ -285,33 +226,6 @@ function FieldBlock({ field, register, control, error }: FieldBlockProps) {
               </div>
             );
           }}
-        />
-        {errorEl}
-      </div>
-    );
-  }
-
-  if (field.type === "text" || field.type === "email" || field.type === "number" || field.type === "tel" || field.type === "url" || field.type === "date" || field.type === "time") {
-    const typeMap: Record<string, string> = {
-      text: "text",
-      email: "email",
-      number: "number",
-      tel: "tel",
-      url: "url",
-      date: "date",
-      time: "time",
-    };
-    return (
-      <div className="flex flex-col gap-1.5">
-        {label}
-        {description}
-        <Input
-          id={controlId}
-          type={typeMap[field.type] ?? "text"}
-          placeholder={placeholder}
-          aria-invalid={error ? true : undefined}
-          aria-describedby={describedBy}
-          {...register(field.id)}
         />
         {errorEl}
       </div>
