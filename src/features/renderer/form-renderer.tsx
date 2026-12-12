@@ -111,7 +111,11 @@ export function FormRenderer({
 
   if (submitted) {
     return (
-      <div className="flex flex-col gap-2 rounded-lg border bg-card p-6 text-center">
+      <div
+        role="status"
+        aria-live="polite"
+        className="flex flex-col gap-2 rounded-lg border bg-card p-6 text-center"
+      >
         <h2 className="text-xl font-semibold">{schema.title}</h2>
         <p className="text-muted-foreground">{schema.settings.successMessage}</p>
       </div>
@@ -124,6 +128,7 @@ export function FormRenderer({
   return (
     <form
       className="flex flex-col gap-6"
+      aria-busy={isSubmitting || undefined}
       onSubmit={handleSubmit(handleValid, handleInvalid)}
       noValidate
     >
@@ -207,7 +212,14 @@ type FieldBlockProps = {
 
 function FieldBlock({ field, register, control, error }: FieldBlockProps) {
   if (field.type === "heading") {
-    return <h3 className="text-lg font-semibold">{field.label}</h3>;
+    const level = field.settings.level;
+    if (level === "h3") {
+      return <h3 className="text-lg font-semibold">{field.label}</h3>;
+    }
+    if (level === "h4") {
+      return <h4 className="text-base font-semibold">{field.label}</h4>;
+    }
+    return <h2 className="text-xl font-semibold">{field.label}</h2>;
   }
 
   if (field.type === "info") {
@@ -232,10 +244,23 @@ function FieldBlock({ field, register, control, error }: FieldBlockProps) {
   const errorId = error ? `${controlId}-error` : undefined;
   const describedBy = [descriptionId, errorId].filter(Boolean).join(" ") || undefined;
 
-  const label = (
-    <Label id={`${controlId}-label`} htmlFor={field.type === "radio" || field.type === "checkbox" ? undefined : controlId}>
+  const isGroup = field.type === "radio" || field.type === "checkbox";
+  const requiredMarker = field.required ? (
+    <>
+      <span aria-hidden="true" className="text-destructive"> *</span>
+      <span className="sr-only"> (obligatorio)</span>
+    </>
+  ) : null;
+
+  const label = isGroup ? (
+    <p id={`${controlId}-label`} className="text-sm font-medium">
       {field.label}
-      {field.required ? <span className="text-destructive"> *</span> : null}
+      {requiredMarker}
+    </p>
+  ) : (
+    <Label id={`${controlId}-label`} htmlFor={controlId}>
+      {field.label}
+      {requiredMarker}
     </Label>
   );
 

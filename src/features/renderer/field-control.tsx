@@ -43,6 +43,7 @@ export function FieldControl(props: FieldControlProps) {
     disabled: props.disabled,
     "aria-invalid": props["aria-invalid"],
     "aria-describedby": props["aria-describedby"],
+    "aria-required": field.required ? true : undefined,
     required: field.required,
   };
 
@@ -82,6 +83,9 @@ export function FieldControl(props: FieldControlProps) {
   }
 
   if (field.type === "radio") {
+    const { field: _field, id: _id, ...rest } = props as InputProps;
+    void _field;
+    void _id;
     const options = field.options ?? [];
     const name = common.name;
     return (
@@ -90,6 +94,7 @@ export function FieldControl(props: FieldControlProps) {
         aria-labelledby={`${props.id}-label`}
         aria-describedby={common["aria-describedby"]}
         aria-invalid={common["aria-invalid"]}
+        aria-required={field.required ? true : undefined}
         className="flex flex-col gap-2"
       >
         {options.length === 0 ? (
@@ -101,6 +106,7 @@ export function FieldControl(props: FieldControlProps) {
               className="flex items-center gap-2 text-sm"
             >
               <input
+                {...rest}
                 type="radio"
                 name={name}
                 value={option.value}

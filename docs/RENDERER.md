@@ -52,6 +52,21 @@ desincronizaciones entre el contrato, el registro y el renderer.
 El formulario usa `mode: "onBlur"` y `noValidate`; los errores se muestran con
 `role="alert"` y quedan asociados al control con `aria-describedby`.
 
+## Accesibilidad
+
+- Cada control tiene `label` asociado (`htmlFor`/`id`); los grupos de
+  `radio`/`checkbox` usan un `<p>` con `id` como nombre accesible y se agrupan
+  con `role="radiogroup"` / `role="group"` y `aria-labelledby`.
+- Los campos obligatorios añaden `required`, `aria-required` y un marcador
+  visual `*` más un texto `(obligatorio)` solo para lectores de pantalla.
+- Descripción y error se enlazan con `aria-describedby`; el error también marca
+  `aria-invalid` en el control o grupo correspondiente.
+- El botón de envío refleja el estado con `aria-busy` en el formulario; el
+  mensaje de éxito se anuncia con `role="status"` y `aria-live="polite"`.
+- Los encabezados (`heading`) respetan el nivel configurado (`h2`/`h3`/`h4`).
+- En móvil los campos ocupan todo el ancho y los botones de paginación se
+  envuelven; no hay anchos fijos en el formulario.
+
 ## Previsualización
 
 `PreviewFormDialog` (builder) monta el mismo `FormRenderer` con el borrador
