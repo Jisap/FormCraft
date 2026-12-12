@@ -25,6 +25,17 @@ Editor de formularios (Split Editor) de la Fase 2.
 - Concurrencia optimista: el cliente envía el `Form.updatedAt` cargado y el
   servidor solo actualiza si coincide. Ante un conflicto se muestra el aviso y
   un botón "Recargar"; el autosave no reintenta en bucle.
+- Publicación desde la cabecera:
+  - "Publicar" valida que haya al menos un campo respondible, guarda el
+    borrador actual y crea una `FormVersion` inmutable en una transacción.
+  - `Form.publishedVersionId` apunta a la versión visible en `/f/[slug]` y el
+    estado pasa a `PUBLISHED`.
+  - "Despublicar" pasa a `DRAFT` y limpia `publishedVersionId`; las versiones y
+    respuestas se conservan.
+  - Mientras está publicado se muestra el enlace "Ver público" con el número de
+    versión.
+  - Ambas acciones usan la misma versión optimista y revalidan las rutas del
+    editor y la pública.
 - Estado de edición en Zustand:
   - `src/stores/builder-store.ts`: store de fábrica (vanilla), historial e
     integración con `schema-ops`.
@@ -52,6 +63,9 @@ Editor de formularios (Split Editor) de la Fase 2.
 | Registro de campos | `src/features/builder/registry.ts` |
 | Operaciones de esquema | `src/features/builder/schema-ops.ts` |
 | Guardado | `src/features/builder/actions.ts` |
+| Publicación | `src/features/builder/publication-actions.ts` |
+| Reglas de publicación | `src/features/builder/publication.ts` |
+| Controles de publicación | `src/features/builder/components/publication-controls.tsx` |
 | Carga | `src/features/builder/queries.ts` |
 | Contrato | `src/lib/validations/form-schema.ts` |
 

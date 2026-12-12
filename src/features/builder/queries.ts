@@ -13,6 +13,8 @@ export type EditorForm = {
   /** ISO de `Form.updatedAt`; se usa como versión optimista al guardar. */
   version: string;
   schema: FormSchema;
+  /** Número de la versión publicada actual, si existe. */
+  publishedVersion: number | null;
 };
 
 export async function getFormForEditor(
@@ -29,6 +31,7 @@ export async function getFormForEditor(
       slug: true,
       draftSchema: true,
       updatedAt: true,
+      publishedVersion: { select: { version: true } },
     },
   });
 
@@ -49,5 +52,6 @@ export async function getFormForEditor(
     slug: form.slug,
     version: form.updatedAt.toISOString(),
     schema,
+    publishedVersion: form.publishedVersion?.version ?? null,
   };
 }

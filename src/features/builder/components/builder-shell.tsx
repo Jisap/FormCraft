@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { ArrowLeft, Check, Loader2, Pencil, Plus, Redo2, Undo2 } from "lucide-react";
 import {
   DndContext,
@@ -30,7 +31,12 @@ import { EditFormDetailsDialog } from "@/features/builder/components/edit-form-d
 import { FieldPropertiesPanel } from "@/features/builder/components/field-properties-panel";
 import { PagesBar } from "@/features/builder/components/pages-bar";
 import { PreviewFormDialog } from "@/features/builder/components/preview-form-dialog";
+import { PublicationControls } from "@/features/builder/components/publication-controls";
 import { SortableFieldRow } from "@/features/builder/components/sortable-field-row";
+import {
+  publishForm,
+  unpublishForm,
+} from "@/features/builder/publication-actions";
 import type { EditorForm } from "@/features/builder/queries";
 import {
   countSchemaFields,
@@ -143,6 +149,8 @@ function BuilderEditor({ form }: BuilderShellProps) {
   const [saveState, setSaveState] = useState<SaveState>("idle");
   const [detailsOpen, setDetailsOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
+  const [isPublishing, startPublishing] = useTransition();
+  const router = useRouter();
   const lastSavedRef = useRef<string>(JSON.stringify(form.schema));
   const schemaRef = useRef(schema);
   // Versión optimista: `Form.updatedAt` que espera el servidor al guardar.
@@ -213,14 +221,60 @@ function BuilderEditor({ form }: BuilderShellProps) {
     });
   }
 
+  function handlePublish() {
+    if (isPending || saveState === "saving" || saveState === "conflict") return;
+
+    // El borrador actual viaja con la publicación: no hace falta esperar al
+    // autosave, pero la versión optimista evita pisar otra sesión.
+    const current = schemaRef.current;
+    const serialized = JSON.stringify(current);
+
+    startPublishing(async () => {
+      const result = await publishForm({
+        formId: form.id,
+        schema: current,
+        version: versionRef.current,
+      });
+
+      if (!result.ok) {
+        if (result.conflict) setSaveState("conflict");
+        toast.error(result.error);
+        return;
+      }
+
+      versionRef.current = result.data.updatedAt;
+      lastSavedRef.current = serialized;
+      setSaveState(
+        JSON.stringify(schemaRef.current) === serialized ? "saved" : "dirty",
+      );
+      toast.success(`Formulario publicado (v${result.data.formVersion}).`);
+      router.refresh();
+    });
+  }
+
+  function handleUnpublish() {
+    if (isPending || saveState === "saving") return;
+
+    startPublishing(async () => {
+      const result = await unpublishForm({ formId: form.id });
+      if (!result.ok) {
+        toast.error(result.error);
+        return;
+      }
+
+      toast.success("Formulario despublicado.");
+      router.refresh();
+    });
+  }
+
   useEffect(() => {
-    if (saveState !== "dirty") return;
+    if (saveState !== "dirty" || isPublishing) return;
     const timer = window.setTimeout(() => {
       persistCurrentSchema();
     }, AUTOSAVE_DELAY_MS);
     return () => window.clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [schema, saveState]);
+  }, [schema, saveState, isPublishing]);
 
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
@@ -287,15 +341,17 @@ function BuilderEditor({ form }: BuilderShellProps) {
   }
 
   const saveLabel =
-    saveState === "saving" || isPending
-      ? "Guardando..."
-      : saveState === "dirty"
-        ? "Cambios sin guardar"
-        : saveState === "conflict"
-          ? "Cambios en otra sesión"
-          : saveState === "error"
-            ? "Error al guardar"
-            : "Guardado";
+    isPublishing
+      ? "Publicando..."
+      : saveState === "saving" || isPending
+        ? "Guardando..."
+        : saveState === "dirty"
+          ? "Cambios sin guardar"
+          : saveState === "conflict"
+            ? "Cambios en otra sesión"
+            : saveState === "error"
+              ? "Error al guardar"
+              : "Guardado";
 
   return (
     <div className="flex flex-col gap-4">
@@ -332,7 +388,7 @@ function BuilderEditor({ form }: BuilderShellProps) {
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
-            {saveState === "saving" || isPending ? (
+            {saveState === "saving" || isPending || isPublishing ? (
               <Loader2 className="size-3.5 animate-spin" />
             ) : saveState === "saved" || saveState === "idle" ? (
               <Check className="size-3.5" />
@@ -378,11 +434,20 @@ function BuilderEditor({ form }: BuilderShellProps) {
             {fieldCount} campo{fieldCount === 1 ? "" : "s"}
           </Badge>
           <PreviewFormDialog schema={schema} />
+          <PublicationControls
+            status={form.status}
+            slug={form.slug}
+            publishedVersion={form.publishedVersion}
+            pending={isPublishing || isPending || saveState === "saving"}
+            onPublish={handlePublish}
+            onUnpublish={handleUnpublish}
+          />
           <Button
             size="sm"
             variant="outline"
             onClick={persistCurrentSchema}
             disabled={
+              isPublishing ||
               saveState === "saving" ||
               isPending ||
               saveState === "idle" ||
