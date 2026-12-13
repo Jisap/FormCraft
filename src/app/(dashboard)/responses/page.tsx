@@ -1,14 +1,18 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Inbox } from "lucide-react";
+import { Inbox, Search } from "lucide-react";
 
 import { PageHeader } from "@/components/shared/page-header";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { ResponsesFilters } from "@/features/responses/components/responses-filters";
 import { ResponsesPagination } from "@/features/responses/components/responses-pagination";
 import { ResponsesTable } from "@/features/responses/components/responses-table";
 import { parseResponsesSearch } from "@/features/responses/filters";
-import { getResponsesForUser } from "@/features/responses/queries";
+import {
+  getResponseFilterOptions,
+  getResponsesForUser,
+} from "@/features/responses/queries";
 import { requireSession } from "@/lib/auth-server";
 
 export const instant = false;
@@ -26,7 +30,12 @@ export default async function ResponsesPage({
 }: ResponsesPageProps) {
   const { user } = await requireSession();
   const search = parseResponsesSearch(await searchParams);
-  const data = await getResponsesForUser(user.id, search);
+  const [data, options] = await Promise.all([
+    getResponsesForUser(user.id, search),
+    getResponseFilterOptions(user.id),
+  ]);
+
+  const hasAnyResponses = options.forms.length > 0;
 
   return (
     <div className="flex flex-col gap-6">
@@ -40,7 +49,7 @@ export default async function ResponsesPage({
         }
       />
 
-      {data.total === 0 ? (
+      {!hasAnyResponses ? (
         <Card>
           <CardContent className="flex flex-col items-center gap-4 py-14 text-center">
             <Inbox className="size-10 text-muted-foreground" />
@@ -57,13 +66,31 @@ export default async function ResponsesPage({
         </Card>
       ) : (
         <div className="flex flex-col gap-4">
-          <ResponsesTable items={data.items} />
-          <ResponsesPagination
-            search={search}
-            total={data.total}
-            page={data.page}
-            pageCount={data.pageCount}
-          />
+          <ResponsesFilters forms={options.forms} initial={search} />
+
+          {data.total === 0 ? (
+            <Card>
+              <CardContent className="flex flex-col items-center gap-3 py-10 text-center">
+                <Search className="size-8 text-muted-foreground" />
+                <p className="text-sm text-muted-foreground">
+                  No hay respuestas que coincidan con los filtros.
+                </p>
+                <Button variant="outline" size="sm" asChild>
+                  <Link href="/responses">Limpiar filtros</Link>
+                </Button>
+              </CardContent>
+            </Card>
+          ) : (
+            <>
+              <ResponsesTable items={data.items} />
+              <ResponsesPagination
+                search={search}
+                total={data.total}
+                page={data.page}
+                pageCount={data.pageCount}
+              />
+            </>
+          )}
         </div>
       )}
     </div>

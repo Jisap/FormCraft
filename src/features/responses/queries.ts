@@ -160,12 +160,17 @@ export async function getResponseForUser(
   return findResponseForUser(userId, responseId);
 }
 
+export type ResponseFilterOptions = {
+  forms: ResponseFormOption[];
+};
+
 /**
  * Formularios y versiones que tienen al menos una respuesta, para los
  * selectores de filtros.
- */export async function getResponseFilterOptions(
+ */
+export async function getResponseFilterOptions(
   userId: string,
-): Promise<ResponseFormOption[]> {
+): Promise<ResponseFilterOptions> {
   const forms = await prisma.form.findMany({
     where: { ownerId: userId, responses: { some: {} } },
     orderBy: { updatedAt: "desc" },
@@ -185,29 +190,27 @@ export async function getResponseForUser(
     },
   });
 
-  return forms.map((form) => {
-    const versions = form.versions
-      .filter((version) => version._count.responses > 0)
-      .map((version) => ({
-        id: version.id,
-        version: version.version,
-        publishedAt: version.publishedAt.toISOString(),
-        responseCount: version._count.responses,
-      }));
+  return {
+    forms: forms.map((form) => {
+      const versions = form.versions
+        .filter((version) => version._count.responses > 0)
+        .map((version) => ({
+          id: version.id,
+          version: version.version,
+          publishedAt: version.publishedAt.toISOString(),
+          responseCount: version._count.responses,
+        }));
 
-    return {
-      id: form.id,
-      title: form.title,
-      slug: form.slug,
-      responseCount: versions.reduce(
-        (total, version) => total + version.responseCount,
-        0,
-      ),
-      versions,
-    };
-  });
+      return {
+        id: form.id,
+        title: form.title,
+        slug: form.slug,
+        responseCount: versions.reduce(
+          (total, version) => total + version.responseCount,
+          0,
+        ),
+        versions,
+      };
+    }),
+  };
 }
-
-export type ResponseFilterOptions = {
-  forms: ResponseFormOption[];
-};
