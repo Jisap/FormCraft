@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Copy, MoreHorizontal, Pencil, SquarePen, Trash2 } from "lucide-react";
+import { Copy, Inbox, MoreHorizontal, Pencil, SquarePen, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
@@ -89,6 +89,12 @@ export function FormCard({ form }: FormCardProps) {
                   Editar
                 </Link>
               </DropdownMenuItem>
+              <DropdownMenuItem asChild>
+                <Link href={`/responses?formId=${encodeURIComponent(form.id)}`}>
+                  <Inbox className="size-4" />
+                  Ver respuestas
+                </Link>
+              </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem onSelect={() => setRenameOpen(true)}>
                 <Pencil className="size-4" />
@@ -119,9 +125,12 @@ export function FormCard({ form }: FormCardProps) {
           </span>
         </div>
         <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
-          <span>
+          <Link
+            href={`/responses?formId=${encodeURIComponent(form.id)}`}
+            className="hover:text-foreground hover:underline focus-visible:underline focus-visible:outline-none"
+          >
             {form.responseCount} respuesta{form.responseCount === 1 ? "" : "s"}
-          </span>
+          </Link>
           <span>{formatDate(form.updatedAt)}</span>
         </div>
       </CardContent>

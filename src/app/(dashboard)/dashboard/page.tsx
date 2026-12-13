@@ -66,9 +66,17 @@ export default async function DashboardPage() {
         title={`Hola, ${user.name}`}
         description="Este es el resumen de tus formularios."
         actions={
-          <Button asChild>
-            <Link href="/forms">Gestionar formularios</Link>
-          </Button>
+          <>
+            <Button variant="outline" asChild>
+              <Link href="/responses">
+                <Inbox className="size-4" />
+                Ver respuestas
+              </Link>
+            </Button>
+            <Button asChild>
+              <Link href="/forms">Gestionar formularios</Link>
+            </Button>
+          </>
         }
       />
 
@@ -138,9 +146,14 @@ export default async function DashboardPage() {
                     <div className="min-w-0">
                       <p className="truncate font-medium">{form.title}</p>
                       <p className="truncate text-xs text-muted-foreground">
-                        {form.responseCount} respuesta
-                        {form.responseCount === 1 ? "" : "s"} · Actualizado el{" "}
-                        {formatDate(form.updatedAt)}
+                        <Link
+                          href={`/responses?formId=${encodeURIComponent(form.id)}`}
+                          className="hover:text-foreground hover:underline focus-visible:underline focus-visible:outline-none"
+                        >
+                          {form.responseCount} respuesta
+                          {form.responseCount === 1 ? "" : "s"}
+                        </Link>{" "}
+                        · Actualizado el {formatDate(form.updatedAt)}
                       </p>
                     </div>
                     <Badge variant={status.variant}>{status.label}</Badge>
