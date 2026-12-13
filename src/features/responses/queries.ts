@@ -4,9 +4,15 @@ import { formSchema, type FormSchema } from "@/lib/validations/form-schema";
 import {
   RESPONSE_PAGE_SIZE,
   buildResponseWhere,
+  type ResponseFilters,
   type ResponsesSearch,
 } from "./filters";
-import { buildResponsePreview, readAnswers } from "./lib";
+import {
+  buildFallbackSchema,
+  buildResponsePreview,
+  readAnswers,
+  type ResponseCsvRow,
+} from "./lib";
 
 export type ResponseListItem = {
   id: string;
@@ -163,6 +169,64 @@ export async function getResponseForUser(
 export type ResponseFilterOptions = {
   forms: ResponseFormOption[];
 };
+
+export type ResponseCsvData = {
+  form: {
+    id: string;
+    title: string;
+    slug: string;
+  };
+  total: number;
+  rows: ResponseCsvRow[];
+};
+
+/**
+ * Respuestas de un formulario para exportar. Devuelve `null` si el formulario
+ * no existe o no pertenece al usuario.
+ */
+export async function getResponsesForCsv(
+  userId: string,
+  formId: string,
+  filters: ResponseFilters,
+): Promise<ResponseCsvData | null> {
+  const form = await prisma.form.findFirst({
+    where: { id: formId, ownerId: userId },
+    select: { id: true, title: true, slug: true },
+  });
+
+  if (!form) {
+    return null;
+  }
+
+  const rows = await prisma.formResponse.findMany({
+    where: buildResponseWhere(userId, { ...filters, formId }),
+    orderBy: [{ submittedAt: "desc" }, { id: "desc" }],
+    select: {
+      id: true,
+      answers: true,
+      submittedAt: true,
+      formVersion: { select: { version: true, schema: true } },
+    },
+  });
+
+  return {
+    form,
+    total: rows.length,
+    rows: rows.map((row) => {
+      const parsed = formSchema.safeParse(row.formVersion.schema);
+
+      return {
+        id: row.id,
+        submittedAt: row.submittedAt,
+        version: row.formVersion.version,
+        schema: parsed.success
+          ? parsed.data
+          : buildFallbackSchema(row.answers),
+        answers: row.answers,
+      };
+    }),
+  };
+}
 
 /**
  * Formularios y versiones que tienen al menos una respuesta, para los

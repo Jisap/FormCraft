@@ -141,3 +141,30 @@ export function buildResponsesHref(
 export function buildResponseDetailHref(responseId: string): string {
   return `/responses/${encodeURIComponent(responseId)}`;
 }
+
+export function buildResponseExportHref(
+  formId: string,
+  filters: ResponseFilters,
+): string {
+  const params = new URLSearchParams();
+
+  if (filters.versionId) params.set("versionId", filters.versionId);
+  if (filters.from) params.set("from", filters.from);
+  if (filters.to) params.set("to", filters.to);
+
+  const query = params.toString();
+  const base = `/api/forms/${encodeURIComponent(formId)}/responses/export`;
+
+  return query ? `${base}?${query}` : base;
+}
+
+export function buildResponseExportFileName(slug: string): string {
+  const safe = slug
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+
+  return `${safe || "formulario"}-respuestas.csv`;
+}

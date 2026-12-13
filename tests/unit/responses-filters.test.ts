@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 
 import {
   buildResponseDetailHref,
+  buildResponseExportFileName,
+  buildResponseExportHref,
   buildResponseWhere,
   buildResponsesHref,
   getSubmittedAtRange,
@@ -129,5 +131,28 @@ describe("buildResponsesHref", () => {
 describe("buildResponseDetailHref", () => {
   it("codifica el id de la respuesta", () => {
     expect(buildResponseDetailHref("abc_123")).toBe("/responses/abc_123");
+  });
+});
+
+describe("buildResponseExportHref", () => {
+  it("incluye version y fechas, pero no la pagina", () => {
+    expect(
+      buildResponseExportHref("form_1", {
+        versionId: "version_1",
+        from: "2026-12-01",
+        to: "2026-12-31",
+      }),
+    ).toBe(
+      "/api/forms/form_1/responses/export?versionId=version_1&from=2026-12-01&to=2026-12-31",
+    );
+  });
+});
+
+describe("buildResponseExportFileName", () => {
+  it("normaliza el slug y añade la extension", () => {
+    expect(buildResponseExportFileName("Encuesta de satisfacción")).toBe(
+      "encuesta-de-satisfaccion-respuestas.csv",
+    );
+    expect(buildResponseExportFileName("¿¿")).toBe("formulario-respuestas.csv");
   });
 });

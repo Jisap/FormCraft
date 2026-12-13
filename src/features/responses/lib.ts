@@ -1,4 +1,9 @@
-import type { FormField, FormSchema } from "@/lib/validations/form-schema";
+import {
+  FORM_SCHEMA_VERSION,
+  formSchema,
+  type FormField,
+  type FormSchema,
+} from "@/lib/validations/form-schema";
 
 /**
  * Utilidades de presentacion de respuestas.
@@ -197,6 +202,30 @@ export function buildFallbackAnswerRows(answersValue: unknown) {
     label: fieldId,
     value: formatResponseValue(value),
   }));
+}
+
+/**
+ * Esquema mínimo para exportar respuestas cuya versión no se puede
+ * interpretar. Usa los IDs de las respuestas como etiquetas.
+ */
+export function buildFallbackSchema(answersValue: unknown): FormSchema {
+  const answers = readAnswers(answersValue);
+
+  return formSchema.parse({
+    schemaVersion: FORM_SCHEMA_VERSION,
+    title: "Respuestas",
+    pages: [
+      {
+        id: "fallback",
+        title: "Respuestas",
+        fields: Object.keys(answers).map((fieldId) => ({
+          id: fieldId,
+          type: "text",
+          label: fieldId,
+        })),
+      },
+    ],
+  });
 }
 
 export type ResponseCsvColumn = {

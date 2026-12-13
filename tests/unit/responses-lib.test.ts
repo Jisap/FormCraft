@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   buildCsvColumns,
+  buildFallbackSchema,
   buildResponsePreview,
   buildResponseSections,
   buildResponsesCsv,
@@ -196,6 +197,18 @@ describe("buildCsvColumns", () => {
       "Notas",
       "Email (2)",
       "ID (2)",
+    ]);
+  });
+});
+
+describe("buildFallbackSchema", () => {
+  it("genera un esquema válido con los IDs de las respuestas", () => {
+    const fallback = buildFallbackSchema({ name: "Ana", topics: ["code"] });
+
+    expect(formSchema.safeParse(fallback).success).toBe(true);
+    expect(fallback.pages[0].fields.map((field) => field.label)).toEqual([
+      "name",
+      "topics",
     ]);
   });
 });

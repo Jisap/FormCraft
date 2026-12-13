@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Inbox, Search } from "lucide-react";
+import { Download, Inbox, Search } from "lucide-react";
 
 import { PageHeader } from "@/components/shared/page-header";
 import { Button } from "@/components/ui/button";
@@ -8,7 +8,10 @@ import { Card, CardContent } from "@/components/ui/card";
 import { ResponsesFilters } from "@/features/responses/components/responses-filters";
 import { ResponsesPagination } from "@/features/responses/components/responses-pagination";
 import { ResponsesTable } from "@/features/responses/components/responses-table";
-import { parseResponsesSearch } from "@/features/responses/filters";
+import {
+  buildResponseExportHref,
+  parseResponsesSearch,
+} from "@/features/responses/filters";
 import {
   getResponseFilterOptions,
   getResponsesForUser,
@@ -36,6 +39,10 @@ export default async function ResponsesPage({
   ]);
 
   const hasAnyResponses = options.forms.length > 0;
+  const exportHref =
+    search.formId && data.total > 0
+      ? buildResponseExportHref(search.formId, search)
+      : null;
 
   return (
     <div className="flex flex-col gap-6">
@@ -43,9 +50,19 @@ export default async function ResponsesPage({
         title="Respuestas"
         description="Consulta las respuestas recibidas, su formulario y la versión con la que se enviaron."
         actions={
-          <Button variant="outline" asChild>
-            <Link href="/forms">Ir a formularios</Link>
-          </Button>
+          <>
+            {exportHref ? (
+              <Button asChild>
+                <Link href={exportHref}>
+                  <Download className="size-4" />
+                  Exportar CSV
+                </Link>
+              </Button>
+            ) : null}
+            <Button variant="outline" asChild>
+              <Link href="/forms">Ir a formularios</Link>
+            </Button>
+          </>
         }
       />
 
