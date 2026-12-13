@@ -1,12 +1,12 @@
 import { prisma } from "@/lib/prisma";
-import { formSchema } from "@/lib/validations/form-schema";
+import { formSchema, type FormSchema } from "@/lib/validations/form-schema";
 
 import {
   RESPONSE_PAGE_SIZE,
   buildResponseWhere,
   type ResponsesSearch,
 } from "./filters";
-import { buildResponsePreview } from "./lib";
+import { buildResponsePreview, readAnswers } from "./lib";
 
 export type ResponseListItem = {
   id: string;
@@ -91,11 +91,79 @@ export async function getResponsesForUser(
   };
 }
 
+export type ResponseDetail = {
+  id: string;
+  submittedAt: string;
+  answers: Record<string, unknown>;
+  metadata: Record<string, unknown> | null;
+  form: {
+    id: string;
+    title: string;
+    slug: string;
+  };
+  version: {
+    id: string;
+    version: number;
+    publishedAt: string;
+  };
+  /** `null` si el JSON guardado en la versión no es válido. */
+  schema: FormSchema | null;
+};
+
+async function findResponseForUser(
+  userId: string,
+  responseId: string,
+): Promise<ResponseDetail | null> {
+  const row = await prisma.formResponse.findFirst({
+    where: { id: responseId, form: { ownerId: userId } },
+    select: {
+      id: true,
+      submittedAt: true,
+      answers: true,
+      metadata: true,
+      form: { select: { id: true, title: true, slug: true } },
+      formVersion: {
+        select: { id: true, version: true, publishedAt: true, schema: true },
+      },
+    },
+  });
+
+  if (!row) {
+    return null;
+  }
+
+  const parsed = formSchema.safeParse(row.formVersion.schema);
+
+  return {
+    id: row.id,
+    submittedAt: row.submittedAt.toISOString(),
+    answers: readAnswers(row.answers),
+    metadata: readAnswers(row.metadata),
+    form: row.form,
+    version: {
+      id: row.formVersion.id,
+      version: row.formVersion.version,
+      publishedAt: row.formVersion.publishedAt.toISOString(),
+    },
+    schema: parsed.success ? parsed.data : null,
+  };
+}
+
+/**
+ * Detalle de una respuesta. La consulta incluye `ownerId` para que un usuario
+ * no pueda leer respuestas de formularios ajenos.
+ */
+export async function getResponseForUser(
+  userId: string,
+  responseId: string,
+): Promise<ResponseDetail | null> {
+  return findResponseForUser(userId, responseId);
+}
+
 /**
  * Formularios y versiones que tienen al menos una respuesta, para los
  * selectores de filtros.
- */
-export async function getResponseFilterOptions(
+ */export async function getResponseFilterOptions(
   userId: string,
 ): Promise<ResponseFormOption[]> {
   const forms = await prisma.form.findMany({

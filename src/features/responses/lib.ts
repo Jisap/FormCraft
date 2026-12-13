@@ -187,6 +187,18 @@ export function buildResponseSections(
     .filter((section) => section.rows.length > 0);
 }
 
+/**
+ * Filas de respaldo cuando el esquema guardado no se puede interpretar. Se
+ * muestran los IDs originales para no perder información.
+ */
+export function buildFallbackAnswerRows(answersValue: unknown) {
+  return Object.entries(readAnswers(answersValue)).map(([fieldId, value]) => ({
+    fieldId,
+    label: fieldId,
+    value: formatResponseValue(value),
+  }));
+}
+
 export type ResponseCsvColumn = {
   fieldId: string;
   label: string;
