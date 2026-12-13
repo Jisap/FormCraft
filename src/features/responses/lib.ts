@@ -10,6 +10,16 @@ import type { FormField, FormSchema } from "@/lib/validations/form-schema";
 const PREVIEW_MAX_LENGTH = 160;
 const CSV_RESERVED_HEADERS = new Set(["ID", "Enviado el", "Versión"]);
 
+const dateTimeFormatter = new Intl.DateTimeFormat("es-ES", {
+  dateStyle: "medium",
+  timeStyle: "short",
+});
+
+export function formatResponseDateTime(value: Date | string): string {
+  const date = value instanceof Date ? value : new Date(value);
+  return Number.isNaN(date.getTime()) ? "" : dateTimeFormatter.format(date);
+}
+
 export function isLayoutField(type: FormField["type"]): boolean {
   return type === "heading" || type === "info" || type === "divider";
 }

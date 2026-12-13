@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   FileText,
+  Inbox,
   LayoutDashboard,
   Settings,
   type LucideIcon,
@@ -20,6 +21,7 @@ type NavItem = {
 const NAV_ITEMS: NavItem[] = [
   { href: "/dashboard", label: "Panel", icon: LayoutDashboard },
   { href: "/forms", label: "Formularios", icon: FileText },
+  { href: "/responses", label: "Respuestas", icon: Inbox },
   { href: "/settings", label: "Ajustes", icon: Settings },
 ];
 
