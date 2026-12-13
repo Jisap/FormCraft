@@ -1,6 +1,6 @@
 # FormCraft — Plan maestro
 
-**Versión:** 1.1 · **Estado:** Fase 4 completada; Fase 5 en curso
+**Versión:** 1.2 · **Estado:** Fase 5 completada; Fase 6 pendiente
 
 Aplicación web para diseñar, personalizar, publicar y gestionar formularios
 dinámicos mediante un constructor visual. Proyecto personal / portfolio,
@@ -140,6 +140,11 @@ Recibir, validar en servidor, guardar, consultar, filtrar, buscar, exportar CSV
 y consultar la versión utilizada. Protección contra spam, rate limiting y
 validación de seguridad.
 
+Implementado en `src/features/responses`: listado paginado, detalle por versión,
+filtros por formulario/versión/fechas y exportación CSV limitada al propietario.
+Las etiquetas y columnas se derivan del esquema de la versión, no del borrador.
+Detalle en [RESPONSES.md](./RESPONSES.md).
+
 Conversión = respuestas válidas / visitas registradas × 100. Definir qué es una
 visita y evitar contar recargas como usuarios únicos.
 
@@ -159,7 +164,7 @@ públicos no ejecutan código ni interpretan HTML/JS de usuarios.
 | 2 | Constructor (Split Editor) | Completada |
 | 3 | Renderer | Completada |
 | 4 | Publicación y versiones | Completada |
-| 5 | Respuestas y exportación | En curso |
+| 5 | Respuestas y exportación | Completada |
 | 6 | Lógica condicional | Pendiente |
 | 7 | Analítica y acabado | Pendiente |
 

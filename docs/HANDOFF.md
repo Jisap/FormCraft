@@ -1,101 +1,100 @@
 ﻿# Memoria de sesión
 
-**Fecha:** 2026-12-12 (cierre de sesión)
-**Estado del proyecto:** Fase 4 completada; Fase 5 iniciada (persistencia de respuestas lista)
+**Fecha:** 2026-12-13 (cierre de sesión)
+**Estado del proyecto:** Fase 5 completada; Fase 6 pendiente (lógica condicional)
 **Directorio:** `D:\React-Utilidades\next16-formcraft`
 
 Este archivo es la memoria de continuidad. Antes de retomar, leer también
 `docs/MASTER_PLAN.md` (fuente de verdad) y `docs/ROADMAP.md`.
 
-**Retomar:** implementar la gestión de respuestas del dashboard (listado,
-detalle, filtros y CSV) descrita en "Siguiente paso".
+**Retomar:** implementar la lógica condicional de la Fase 6 (constructor de
+reglas, mostrar/ocultar campos y validación de dependencias) descrita en el
+plan maestro.
 
 ---
 
 ## 1. Qué está hecho
 
-Todo lo de Fases 0–3 y la Fase 4 completa. Esta sesión se entregó en 8 slices,
+Todo lo de Fases 0–4 y la Fase 5 completa. Esta sesión se entregó en 8 slices,
 cada uno con commit y push:
 
-1. `refactor: reuse field controls in form renderer` — `FormRenderer` usa
-   `FieldControl`; test que recorre los 15 tipos de `FIELD_TYPES`.
-2. `feat: add paginated navigation to form preview` — `paginate` con validación
-   por página y salto a la página con errores.
-3. `feat: improve renderer accessibility semantics` — grupos, obligatorios,
-   `aria-describedby`, niveles de encabezado, `aria-busy`, éxito con
-   `role="status"`. Fix real: los radios ahora reciben los props de RHF.
-4. `feat: track current published form version` — `Form.publishedVersionId`
-   (único, `SetNull`) + migración `20261212155000_add_published_version`.
-5. `feat: add form publishing and unpublishing flow` — `publishForm` /
-   `unpublishForm`, validación de campos respondibles, controles en el editor.
-6. `feat: serve published forms at public slug route` — `/f/[slug]`,
-   `getPublishedFormBySlug`, 404 propio.
-7. `feat: persist public form responses` — `submitFormResponse`,
-   `FormResponse` ligada a la versión publicada, errores del servidor en el
-   renderer. `response-schema.ts` movido a `lib/validations/form-response.ts`.
-8. `docs: close phase 4 and start phase 5 handoff` — documentación y
-   verificación final.
+1. `feat: add response presentation helpers` — etiquetas/valores desde la
+   versión, resumen para listado, secciones de detalle y CSV con escape.
+2. `feat: query owner responses with pagination and filters` — tipos, filtros
+   de URL validados, rango UTC y consultas por `ownerId`.
+3. `feat: list form responses in dashboard` — `/responses`, tabla, paginación
+   y entrada "Respuestas" en la navegación.
+4. `feat: show response details from version schema` — `/responses/[responseId]`
+   agrupado por página con las etiquetas de la versión original.
+5. `feat: filter responses by form version and date` — filtros por formulario,
+   versión y rango de fechas con limpieza y estados vacíos.
+6. `feat: export form responses as csv` — Route Handler de descarga, unión de
+   columnas por versión, BOM UTF-8 y botón de exportación.
+7. `feat: link dashboard forms to their responses` — enlaces desde el panel y
+   las tarjetas, acceso directo por formulario y skeleton de carga.
+8. `docs: close phase 5 and harden csv export` — documentación final y defensa
+   contra inyección de fórmulas en CSV.
 
 ### Comprobaciones que pasan
 
 ```
 npm run lint       ok
 npm run typecheck  ok
-npm test           ok (18 archivos, 108 tests)
-npm run build      ok (Next 16.5.1, /f/[slug] partial prerender)
-npx prisma migrate status  ok (2 migraciones aplicadas)
+npm test           ok (25 archivos, 145 tests)
+npm run build      ok (Next 16.5.1; /responses y exportación incluidas)
 ```
 
 ## 2. Decisiones técnicas relevantes
 
-- Publicar crea una `FormVersion` inmutable y enlaza `Form.publishedVersionId`
-  en la misma transacción. Se reutiliza la versión optimista (`Form.updatedAt`)
-  del autosave para detectar conflictos.
-- Solo se puede publicar si hay al menos un campo respondible
-  (`heading`/`info`/`divider`/`hidden` no cuentan).
-- Despublicar vuelve a `DRAFT` y limpia `publishedVersionId`; conserva versiones
-  y respuestas.
-- La ruta pública es un Server Component con `instant = false`, igual que el
-  editor. `getPublishedFormBySlug` memoiza con `cache` y responde 404 si el
-  formulario no está `PUBLISHED`, no tiene versión o el JSON no valida.
-- `submitFormResponse` recibe `{ slug, answers }`: el servidor resuelve la
-  versión y valida con `buildFormResponseSchema`. No se confía en un
-  `formVersionId` enviado por el cliente.
-- El renderer captura errores de `onSubmit` (por ejemplo, rechazo del servidor),
-  muestra un `role="alert"` y permite reintentar sin marcar éxito.
-- `buildFormResponseSchema` vive ahora en `lib/validations/form-response.ts`
-  porque lo comparten renderer y publicación.
+- Las respuestas se consultan siempre con `form: { ownerId }`. El detalle de una
+  respuesta ajena responde 404, no 403, para no revelar su existencia.
+- Las etiquetas, el orden y las columnas CSV salen del `schema` de la
+  `FormVersion` de cada respuesta, no del borrador actual.
+- Listado de 20 respuestas por página; `page` se acota al número real de
+  páginas. El rango `from`/`to` es UTC e incluye el día final completo.
+- La exportación exige `formId` y sesión. Si se exportan varias versiones, se
+  usa la unión de campos por `fieldId`; cada fila se resuelve con su propio
+  esquema y las etiquetas repetidas se desambiguan.
+- Los valores CSV que empiezan por `=`, `+`, `-`, `@` o tabulador se prefijan
+  con `'` para que Excel/Sheets no los ejecuten como fórmulas.
+- Si una versión guardada no valida, el detalle y el CSV recurren a los IDs de
+  las respuestas en lugar de fallar.
+- El Route Handler de exportación usa `getCurrentSession` (no `requireSession`)
+  para devolver `401` en vez de redirigir a `/login`.
 
 ## 3. Bloqueo actual
 
-**Ninguno.** Pendiente funcional de Fase 5: el propietario aún no puede
-consultar ni exportar las respuestas desde el dashboard.
+**Ninguno.** La Fase 5 está cerrada. Queda para fases posteriores la búsqueda
+por contenido de respuestas, las visitas/conversión (Fase 7) y la protección
+anti-spam del formulario público.
 
 ## 4. Siguiente paso
 
-1. **Listado de respuestas** en el dashboard: ruta protegida por `ownerId`,
-   paginación y fecha de envío; mostrar la versión asociada.
-2. **Detalle** de una respuesta con las etiquetas del esquema de su versión
-   (no del borrador actual).
-3. **Filtros** por formulario, versión y rango de fechas.
-4. **Exportación CSV** con columnas derivadas de la versión.
-5. Después: visitas/conversión (Fase 7) y protección anti-spam
-   (rate limiting, honeypot/captcha, cabeceras).
+1. **Constructor de reglas** en el builder: operadores `equals`, `not_equals`,
+   `contains`, `not_contains`, `greater_than`, `less_than`, `is_empty`,
+   `is_not_empty`; acciones `show`/`hide`.
+2. **Motor determinista** independiente del renderer, que evalúe reglas con los
+   valores actuales.
+3. **Integración en renderer y preview**: los campos ocultos no deben validar ni
+   conservar valores al enviar.
+4. Tests unitarios del motor y de la interacción en el renderer; actualizar
+   `FORM_SCHEMA.md`, `RENDERER.md` y el handoff.
+5. Después: visitas/conversión (Fase 7) y protección anti-spam.
 
 ## 5. Archivos clave
 
 | Archivo | Contenido |
 | --- | --- |
-| `src/features/renderer/form-renderer.tsx` | Renderer de `FormSchema` (RHF + Zod, paginación, errores) |
-| `src/features/renderer/field-control.tsx` | Control interactivo por tipo |
-| `src/lib/validations/form-response.ts` | Zod de respuestas derivado del esquema |
-| `src/features/builder/publication-actions.ts` | `publishForm` / `unpublishForm` |
-| `src/features/builder/components/publication-controls.tsx` | UI de publicación |
-| `src/features/publication/queries.ts` | Carga del formulario publicado |
-| `src/features/publication/actions.ts` | Persistencia de respuestas |
-| `src/app/f/[slug]/page.tsx` | Ruta pública |
-| `src/app/f/[slug]/public-form.tsx` | Puente renderer ↔ Server Action |
-| `prisma/schema.prisma` | Modelo con `publishedVersionId` |
+| `src/features/responses/lib.ts` | Etiquetas, valores, secciones, CSV y fallback |
+| `src/features/responses/filters.ts` | Parseo de URL, rango UTC y `buildResponseWhere` |
+| `src/features/responses/queries.ts` | Listado, detalle, opciones y exportación |
+| `src/features/responses/components/responses-table.tsx` | Tabla del listado |
+| `src/features/responses/components/responses-filters.tsx` | Filtros de la lista |
+| `src/features/responses/components/response-detail.tsx` | Detalle por página |
+| `src/app/(dashboard)/responses/page.tsx` | Página del listado |
+| `src/app/(dashboard)/responses/[responseId]/page.tsx` | Página de detalle |
+| `src/app/api/forms/[formId]/responses/export/route.ts` | Descarga CSV |
+| `docs/RESPONSES.md` | Contrato y decisiones del módulo |
 
 ## 6. Comandos
 

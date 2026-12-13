@@ -68,4 +68,4 @@ lanza una excepción y el renderer muestra el mensaje sin marcar éxito.
 
 - Registro de visitas y métricas.
 - Rate limiting, honeypot/captcha y cabeceras de seguridad.
-- Gestión/exportación de respuestas desde el dashboard.
+- La gestión y exportación de respuestas está en [RESPONSES.md](./RESPONSES.md).

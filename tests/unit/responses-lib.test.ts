@@ -220,6 +220,13 @@ describe("escapeCsvCell", () => {
     expect(escapeCsvCell("uno, dos")).toBe('"uno, dos"');
     expect(escapeCsvCell("linea 1\nlinea 2")).toBe('"linea 1\nlinea 2"');
   });
+
+  it("neutraliza valores que Excel interpretaria como formulas", () => {
+    expect(escapeCsvCell("=SUM(A1:A2)")).toBe("'=SUM(A1:A2)");
+    expect(escapeCsvCell("+34 600 000 000")).toBe("'+34 600 000 000");
+    expect(escapeCsvCell("-5")).toBe("'-5");
+    expect(escapeCsvCell("@cmd")).toBe("'@cmd");
+  });
 });
 
 describe("buildResponsesCsv", () => {

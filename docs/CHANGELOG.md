@@ -1,5 +1,33 @@
 ﻿# Changelog
 
+## 2026-12-13 — Fase 5: gestión y exportación de respuestas
+
+- Nuevo módulo `src/features/responses` con utilidades de presentación:
+  etiquetas y valores derivados del esquema de la versión, resumen para el
+  listado, secciones de detalle y generación de CSV.
+- Consultas limitadas por `ownerId`: listado paginado (20 por página), detalle
+  de una respuesta, opciones de filtros y filas de exportación. Toda respuesta
+  conserva su `FormVersion` y su esquema.
+- Dashboard de respuestas en `/responses`: tabla con formulario, versión,
+  resumen y fecha; paginación y estado vacío. Añadido a la navegación principal.
+- Detalle en `/responses/[responseId]`: valores agrupados por página con las
+  etiquetas de la versión original; 404 si la respuesta no existe o pertenece a
+  otro usuario. Si el esquema no valida, se muestran los valores originales.
+- Filtros por formulario, versión y rango de fechas (`from`/`to`, UTC, ambos
+  inclusive) con validación de parámetros, intercambio de rango invertido y
+  limpieza desde la UI.
+- Exportación CSV en
+  `/api/forms/[formId]/responses/export`: solo propietario, cabeceras derivadas
+  de la versión, unión de columnas entre versiones, BOM UTF-8, escape de
+  comas/comillas/saltos y neutralización de fórmulas (`=`, `+`, `-`, `@`).
+- Enlaces a respuestas desde el panel y las tarjetas de formulario; botón de
+  exportación en el listado y skeleton de carga.
+- Documentación: nueva `docs/RESPONSES.md`; actualizados `README.md`,
+  `ARCHITECTURE.md`, `PUBLICATION.md`, `ROADMAP.md`, `MASTER_PLAN.md` y
+  `HANDOFF.md`.
+- Verificación: lint, typecheck, 145 tests (25 archivos) y build de producción
+  con la nueva ruta `/responses` y el Route Handler de exportación.
+
 ## 2026-12-12 — Fases 3 (cierre) y 4 + inicio de Fase 5
 
 - Renderer: `FormRenderer` reutiliza `FieldControl` para inputs, selects y

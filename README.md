@@ -3,9 +3,9 @@
 Aplicación web para **diseñar, personalizar, publicar y gestionar formularios
 dinámicos** mediante un constructor visual. Proyecto personal / portfolio.
 
-> Estado: **Fase 4 — Publicación** completada. Fase 5 (respuestas) en curso:
-> recepción y persistencia ya funcionan; falta listado, filtros y exportación.
-> Fases 0–3 (setup, dashboard/CRUD, constructor y renderer) están cerradas.
+> Estado: **Fase 5 — Respuestas** completada (listado, detalle, filtros y CSV).
+> La recepción y persistencia pública ya estaban cerradas. Fases 0–4 también
+> están completas; el siguiente bloque es la lógica condicional (Fase 6).
 
 ## Stack
 
@@ -87,6 +87,7 @@ tests/                unit/, integration/, e2e/
 - [Builder](docs/BUILDER.md)
 - [Renderer](docs/RENDERER.md)
 - [Publicación](docs/PUBLICATION.md)
+- [Respuestas](docs/RESPONSES.md)
 - [Testing](docs/TESTING.md)
 - [Roadmap](docs/ROADMAP.md)
 - [Changelog](docs/CHANGELOG.md)

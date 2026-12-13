@@ -272,12 +272,18 @@ export function buildCsvColumns(schemas: FormSchema[]): ResponseCsvColumn[] {
   return columns;
 }
 
+const CSV_FORMULA_PREFIX = /^[=+\-@\t\r]/;
+
 export function escapeCsvCell(value: string): string {
-  if (/[",\r\n]/.test(value)) {
-    return `"${value.replace(/"/g, '""')}"`;
+  // Evita que una respuesta publique se interprete como fórmula al abrir el
+  // CSV en Excel/Sheets. El apóstrofo fuerza texto sin alterar el valor visible.
+  const safeValue = CSV_FORMULA_PREFIX.test(value) ? `'${value}` : value;
+
+  if (/[",\r\n]/.test(safeValue)) {
+    return `"${safeValue.replace(/"/g, '""')}"`;
   }
 
-  return value;
+  return safeValue;
 }
 
 export type ResponseCsvRow = {

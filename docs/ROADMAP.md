@@ -53,13 +53,13 @@
 - [x] URL pública `/f/[slug]` con 404 propio.
 - [x] Criterio: un usuario externo completa un formulario publicado.
 
-## Fase 5 — Respuestas (en curso)
+## Fase 5 — Respuestas ✅
 
 - [x] Recepción y persistencia validadas en servidor.
 - [x] Respuestas vinculadas a su versión publicada.
-- [ ] Listado, detalle y filtros en el dashboard.
-- [ ] Exportación CSV.
-- [ ] Criterio: el propietario consulta y exporta las respuestas recibidas.
+- [x] Listado, detalle y filtros en el dashboard.
+- [x] Exportación CSV derivada de la versión.
+- [x] Criterio: el propietario consulta y exporta las respuestas recibidas.
 
 ## Fase 6 — Lógica condicional
 

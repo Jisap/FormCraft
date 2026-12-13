@@ -21,6 +21,8 @@ types/          Tipos transversales
 - `features/*` no debe importar de otras features; si hay código compartido,
   se mueve a `components/shared` o `lib`.
 - `lib/` no importa de `features/`.
+- `/responses` y `/responses/[responseId]` filtran siempre por `ownerId`; la
+  exportación CSV exige sesión y comprueba la propiedad del formulario.
 - El **Renderer** no importa el Builder ni Zustand. Solo recibe un esquema
   validado.
 - El **Builder** no accede directamente a la base de datos: usa Server Actions
@@ -47,10 +49,13 @@ types/          Tipos transversales
 | `/(auth)/login`, `/(auth)/register` | Autenticación |
 | `/(dashboard)/dashboard` | Panel principal |
 | `/(dashboard)/forms` | Formularios del usuario |
+| `/(dashboard)/responses` | Respuestas recibidas (lista y filtros) |
+| `/(dashboard)/responses/[responseId]` | Detalle de una respuesta |
 | `/(dashboard)/settings` | Ajustes |
 | `/editor/[formId]` | Split Editor |
 | `/f/[slug]` | Formulario público |
 | `/api/auth/[...all]` | Better Auth |
+| `/api/forms/[formId]/responses/export` | Exportación CSV del propietario |
 | `/api/*` | Endpoints públicos e internos |
 
 ## Persistencia
