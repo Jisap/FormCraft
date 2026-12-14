@@ -1,4 +1,7 @@
 ﻿import type {
+  ConditionAction,
+  ConditionOperator,
+  ConditionRule,
   FieldOption,
   FieldType,
   FormField,
@@ -191,6 +194,46 @@ export function removePageFromSchema(
   return {
     ...schema,
     pages: schema.pages.filter((page) => page.id !== pageId),
+  };
+}
+
+export type RulePatch = {
+  sourceField?: string;
+  operator?: ConditionOperator;
+  value?: string | number | boolean | null;
+  action?: ConditionAction;
+  targetField?: string;
+};
+
+export function addRuleToSchema(
+  schema: FormSchema,
+  rule: Omit<ConditionRule, "id"> & { id?: string },
+): { schema: FormSchema; createdRuleId: string } {
+  const id = rule.id ?? `rule_${crypto.randomUUID().replace(/-/g, "").slice(0, 8)}`;
+  const next: ConditionRule = { ...rule, id };
+  return {
+    schema: { ...schema, rules: [...(schema.rules ?? []), next] },
+    createdRuleId: id,
+  };
+}
+
+export function removeRuleFromSchema(schema: FormSchema, ruleId: string): FormSchema {
+  return {
+    ...schema,
+    rules: (schema.rules ?? []).filter((rule) => rule.id !== ruleId),
+  };
+}
+
+export function updateRuleInSchema(
+  schema: FormSchema,
+  ruleId: string,
+  patch: RulePatch,
+): FormSchema {
+  return {
+    ...schema,
+    rules: (schema.rules ?? []).map((rule) =>
+      rule.id === ruleId ? { ...rule, ...patch } : rule,
+    ),
   };
 }
 
