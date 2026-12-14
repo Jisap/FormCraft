@@ -5,22 +5,39 @@ import { Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Separator } from "@/components/ui/separator";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
+import { RuleBuilder } from "@/features/builder/components/rule-builder";
 import { getFieldDefinition } from "@/features/builder/registry";
-import { createOption, type FieldPatch } from "@/features/builder/schema-ops";
-import type { FormField } from "@/lib/validations/form-schema";
+import {
+  createOption,
+  type FieldPatch,
+  type RulePatch,
+} from "@/features/builder/schema-ops";
+import type { ConditionRule } from "@/lib/validations/form-schema";
+import type { FormField, FormSchema } from "@/lib/validations/form-schema";
 
 type FieldPropertiesPanelProps = {
   field: FormField | null;
+  scheme: FormSchema;
+  rules: ConditionRule[];
   onChange: (fieldId: string, patch: FieldPatch) => void;
   onRemove: (fieldId: string) => void;
+  onAddRule: (rule: Omit<ConditionRule, "id"> & { id?: string }) => void;
+  onUpdateRule: (ruleId: string, patch: RulePatch) => void;
+  onRemoveRule: (ruleId: string) => void;
 };
 
 export function FieldPropertiesPanel({
   field,
+  scheme,
+  rules,
   onChange,
   onRemove,
+  onAddRule,
+  onUpdateRule,
+  onRemoveRule,
 }: FieldPropertiesPanelProps) {
   if (!field) {
     return (
@@ -157,6 +174,17 @@ export function FieldPropertiesPanel({
           </div>
         </div>
       ) : null}
+
+      <Separator />
+
+      <RuleBuilder
+        field={field}
+        scheme={scheme}
+        rules={rules}
+        onAddRule={onAddRule}
+        onUpdateRule={onUpdateRule}
+        onRemoveRule={onRemoveRule}
+      />
 
       <div className="mt-auto border-t pt-4">
         <p className="mb-2 break-all font-mono text-[11px] text-muted-foreground">id: {field.id}</p>
