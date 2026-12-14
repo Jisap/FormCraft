@@ -43,8 +43,8 @@ import {
   getFieldCategories,
   type FieldRegistryItem,
 } from "@/features/builder/registry";
-import type { FieldPatch } from "@/features/builder/schema-ops";
-import type { FieldType, FormSchema } from "@/lib/validations/form-schema";
+import type { FieldPatch, RulePatch } from "@/features/builder/schema-ops";
+import type { ConditionRule, FieldType, FormSchema } from "@/lib/validations/form-schema";
 import { BuilderStoreProvider, useBuilderStore } from "@/stores/builder-store-provider";
 
 type BuilderShellProps = {
@@ -141,6 +141,9 @@ function BuilderEditor({ form }: BuilderShellProps) {
   const updateField = useBuilderStore((state) => state.updateField);
   const moveField = useBuilderStore((state) => state.moveField);
   const selectField = useBuilderStore((state) => state.selectField);
+  const addRule = useBuilderStore((state) => state.addRule);
+  const removeRule = useBuilderStore((state) => state.removeRule);
+  const updateRule = useBuilderStore((state) => state.updateRule);
   const undo = useBuilderStore((state) => state.undo);
   const redo = useBuilderStore((state) => state.redo);
   const canUndo = useBuilderStore((state) => state.past.length > 0);
@@ -318,6 +321,18 @@ function BuilderEditor({ form }: BuilderShellProps) {
 
   function handleChangeField(fieldId: string, patch: FieldPatch) {
     updateField(fieldId, patch);
+  }
+
+  function handleAddRule(rule: Omit<ConditionRule, "id"> & { id?: string }) {
+    addRule(rule);
+  }
+
+  function handleUpdateRule(ruleId: string, patch: RulePatch) {
+    updateRule(ruleId, patch);
+  }
+
+  function handleRemoveRule(ruleId: string) {
+    removeRule(ruleId);
   }
 
   function handleDragEnd(event: DragEndEvent) {
@@ -542,8 +557,13 @@ function BuilderEditor({ form }: BuilderShellProps) {
           </div>
           <FieldPropertiesPanel
             field={selectedField}
+            scheme={schema}
+            rules={schema.rules ?? []}
             onChange={handleChangeField}
             onRemove={handleRemoveField}
+            onAddRule={handleAddRule}
+            onUpdateRule={handleUpdateRule}
+            onRemoveRule={handleRemoveRule}
           />
         </section>
         </div>

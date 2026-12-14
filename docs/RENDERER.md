@@ -24,6 +24,7 @@ El renderer no confía en el JSON: la página o el editor validan con
 | `src/features/renderer/form-renderer.tsx` | Componente cliente: estructura, RHF, envío y errores |
 | `src/features/renderer/field-control.tsx` | Control interactivo por tipo (fuente única de UI de campos) |
 | `src/lib/validations/form-response.ts` | Zod de respuestas derivado del esquema |
+| `src/lib/validations/condition-engine.ts` | Motor de reglas condicionales (`show`/`hide`) independiente del renderer |
 
 `FormRenderer` reutiliza `FieldControl` para los campos de entrada: no duplica
 inputs, selects ni radios. Los campos de elección múltiple (`checkbox`) se
@@ -48,6 +49,9 @@ desincronizaciones entre el contrato, el registro y el renderer.
 - Los campos de layout (`heading`, `info`, `divider`) no forman parte de la
   respuesta.
 - `hidden` se incluye con su valor configurado.
+- Las reglas condicionales de `schema.rules` se evalúan con los valores
+  actuales: los campos ocultos no se renderizan, no se validan y no se
+  envían al guardar (ver `condition-engine.ts`).
 
 El formulario usa `mode: "onBlur"` y `noValidate`; los errores se muestran con
 `role="alert"` y quedan asociados al control con `aria-describedby`.
@@ -84,7 +88,8 @@ la primera que los contenga.
 
 ## Límites actuales
 
-- Sin lógica condicional (Fase 6).
+- La lógica condicional solo controla la visibilidad de campos (Fase 6); no
+  afecta al cálculo de estadísticas ni a la publicación de versiones.
 - La ruta pública y la persistencia de respuestas llegan en las fases 4–5.
 - La navegación multipágina está disponible con `paginate`; sin ella el
   renderer muestra todas las páginas en secuencia.

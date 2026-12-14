@@ -65,5 +65,16 @@ Operadores: `equals`, `not_equals`, `contains`, `not_contains`,
 `greater_than`, `less_than`, `is_empty`, `is_not_empty`.
 Acciones: `show`, `hide`.
 
-Las reglas se evalúan en un motor independiente y determinista. Los campos
-ocultos no generan respuestas ni conservan valores.
+Las reglas se evalúan en un motor independiente y determinista
+(`src/lib/validations/condition-engine.ts`):
+
+- Un campo empieza visible salvo que sea objetivo de al menos una regla.
+- Una regla `hide` cuya condición se cumple oculta su objetivo.
+- Una regla `show` cuya condición se cumple muestra su objetivo; si ambas
+  coinciden para el mismo campo, `show` gana a `hide`.
+- Un campo objetivo solo de reglas `show` permanece oculto hasta que alguna
+  condición se cumple.
+- `is_empty` y `is_not_empty` no requieren `value`.
+
+Los campos ocultos no se renderizan, no se validan y no se envían al guardar:
+no generan respuestas ni conservan valores.
