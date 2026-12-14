@@ -1,15 +1,19 @@
 import { createStore } from "zustand/vanilla";
 
-import type { FieldType, FormSchema } from "@/lib/validations/form-schema";
+import type { ConditionRule, FieldType, FormSchema } from "@/lib/validations/form-schema";
 import {
   addFieldToSchema,
   addPageToSchema,
+  addRuleToSchema,
   moveFieldInSchema,
   movePageInSchema,
   removeFieldFromSchema,
   removePageFromSchema,
+  removeRuleFromSchema,
   renamePageInSchema,
+  type RulePatch,
   updateFieldInSchema,
+  updateRuleInSchema,
   type FieldPatch,
   type PageMoveDirection,
 } from "@/features/builder/schema-ops";
@@ -56,6 +60,9 @@ export type BuilderStoreActions = {
   renamePage: (pageId: string, title: string) => void;
   removePage: (pageId: string) => void;
   movePage: (pageId: string, direction: PageMoveDirection) => void;
+  addRule: (rule: Omit<ConditionRule, "id"> & { id?: string }) => string;
+  removeRule: (ruleId: string) => void;
+  updateRule: (ruleId: string, patch: RulePatch) => void;
   selectField: (fieldId: string | null) => void;
   selectPage: (pageId: string) => void;
   applyFormDetails: (title: string, description: string | null) => void;
@@ -209,6 +216,23 @@ export function createBuilderStore(formId: string, initialSchema: FormSchema) {
           movePageInSchema(state.schema, pageId, direction),
           `page:move:${pageId}:${direction}`,
         );
+      },
+
+      addRule(rule) {
+        const state = get();
+        const { schema, createdRuleId } = addRuleToSchema(state.schema, rule);
+        commit(schema, `rule:add:${createdRuleId}`);
+        return createdRuleId;
+      },
+
+      removeRule(ruleId) {
+        const state = get();
+        commit(removeRuleFromSchema(state.schema, ruleId), `rule:remove:${ruleId}`);
+      },
+
+      updateRule(ruleId, patch) {
+        const state = get();
+        commit(updateRuleInSchema(state.schema, ruleId, patch), `rule:update:${ruleId}`);
       },
 
       selectField(fieldId) {
