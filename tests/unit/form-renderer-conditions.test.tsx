@@ -4,7 +4,11 @@ import { describe, expect, it, vi } from "vitest";
 
 import { FormRenderer } from "@/features/renderer/form-renderer";
 import { createField } from "@/features/builder/registry";
-import { formSchema, type FormSchema } from "@/lib/validations/form-schema";
+import {
+  formSchema,
+  type ConditionRule,
+  type FormSchema,
+} from "@/lib/validations/form-schema";
 
 function makeSchema(overrides: Partial<FormSchema> = {}): FormSchema {
   return formSchema.parse({
@@ -26,7 +30,7 @@ function makeSchema(overrides: Partial<FormSchema> = {}): FormSchema {
   });
 }
 
-function rule(overrides: Record<string, unknown> = {}) {
+function rule(overrides: Partial<ConditionRule> = {}): ConditionRule {
   return {
     id: "r1",
     sourceField: "src",

@@ -1,22 +1,19 @@
 ﻿# Memoria de sesión
 
-**Fecha:** 2026-12-13 (cierre de sesión)
-**Estado del proyecto:** Fase 5 completada; Fase 6 pendiente (lógica condicional)
+**Fecha:** 2026-12-14 (cierre de sesión)
+**Estado del proyecto:** Fase 6 completada (lógica condicional); Fase 7 pendiente (visitas y conversión)
 **Directorio:** `D:\React-Utilidades\next16-formcraft`
 
 Este archivo es la memoria de continuidad. Antes de retomar, leer también
 `docs/MASTER_PLAN.md` (fuente de verdad) y `docs/ROADMAP.md`.
 
-**Retomar:** implementar la lógica condicional de la Fase 6 (constructor de
-reglas, mostrar/ocultar campos y validación de dependencias) descrita en el
-plan maestro.
-
 ---
 
 ## 1. Qué está hecho
 
-Todo lo de Fases 0–4 y la Fase 5 completa. Esta sesión se entregó en 8 slices,
-cada uno con commit y push:
+Todo lo de Fases 0–5 y la Fase 6 completa (lógica condicional).
+
+La sesión previa (Fase 5) se entregó en 8 slices, cada uno con commit y push:
 
 1. `feat: add response presentation helpers` — etiquetas/valores desde la
    versión, resumen para listado, secciones de detalle y CSV con escape.
@@ -34,6 +31,27 @@ cada uno con commit y push:
    las tarjetas, acceso directo por formulario y skeleton de carga.
 8. `docs: close phase 5 and harden csv export` — documentación final y defensa
    contra inyección de fórmulas en CSV.
+
+Esta sesión (Fase 6) se entregó en 8 slices, cada uno con commit y push en la
+rama `feat/fase-6-logica-condicional`:
+
+1. `feat: conditional rules engine with show/hide operators` — motor
+   determinista de reglas (`src/lib/validations/condition-engine.ts`) con los
+   ocho operadores y acciones `show`/`hide`, más tests unitarios.
+2. `feat: schema operations for conditional rules` — add/remove/update de
+   reglas en `schema-ops.ts` con tests.
+3. `feat: rule actions in builder store` — acciones `addRule`/`removeRule`/
+   `updateRule` en el store Zustand con tests.
+4. `feat: rule builder UI in field properties panel` — componente `RuleBuilder`
+   (origen, operador, valor, acción) en el panel de propiedades con tests.
+5. `feat: wire conditional rules into builder panel` — cableado del panel al
+   store en `builder-shell.tsx`; las reglas persisten con el borrador.
+6. `feat: hide fields by conditional rules in renderer` — el renderer oculta
+   los campos según las reglas y los excluye de validación y envío.
+7. `test: interaccion de reglas condicionales en el renderer` — ocultar /
+   mostrar al escribir, campos ocultos no validan ni se envían.
+8. `docs: close phase 6 and document conditional logic` —
+   `FORM_SCHEMA.md`, `RENDERER.md` y este handoff.
 
 ### Comprobaciones que pasan
 
@@ -70,16 +88,16 @@ anti-spam del formulario público.
 
 ## 4. Siguiente paso
 
-1. **Constructor de reglas** en el builder: operadores `equals`, `not_equals`,
-   `contains`, `not_contains`, `greater_than`, `less_than`, `is_empty`,
-   `is_not_empty`; acciones `show`/`hide`.
-2. **Motor determinista** independiente del renderer, que evalúe reglas con los
-   valores actuales.
-3. **Integración en renderer y preview**: los campos ocultos no deben validar ni
-   conservar valores al enviar.
-4. Tests unitarios del motor y de la interacción en el renderer; actualizar
-   `FORM_SCHEMA.md`, `RENDERER.md` y el handoff.
-5. Después: visitas/conversión (Fase 7) y protección anti-spam.
+La Fase 6 está completa. Le sigue la Fase 7 (analítica y acabado):
+
+1. **Visitas y conversión:** contar visitas a la URL pública (`/f/slug`),
+   evitar contar recargas como usuarios únicos, conversión =
+   respuestas válidas / visitas × 100.
+2. Gráficos básicos (recharts) en el dashboard y estadísticas por formulario.
+3. Protección anti-spam/rate limiting en el formulario público.
+4. Búsqueda por contenido de respuestas.
+
+Después: acabado general y documentación.
 
 ## 5. Archivos clave
 
@@ -95,6 +113,10 @@ anti-spam del formulario público.
 | `src/app/(dashboard)/responses/[responseId]/page.tsx` | Página de detalle |
 | `src/app/api/forms/[formId]/responses/export/route.ts` | Descarga CSV |
 | `docs/RESPONSES.md` | Contrato y decisiones del módulo |
+| `src/lib/validations/condition-engine.ts` | Motor determinista de reglas condicionales |
+| `src/features/builder/components/rule-builder.tsx` | Constructor de reglas en el panel de propiedades |
+| `docs/FORM_SCHEMA.md` | Contrato de reglas: operadores, acciones y semántica de visibilidad |
+| `docs/RENDERER.md` | Campos ocultos: sin renderizado, validación ni envío |
 
 ## 6. Comandos
 
