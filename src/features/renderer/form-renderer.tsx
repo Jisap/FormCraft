@@ -2,7 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
-import { Controller, useForm } from "react-hook-form";
+import { Controller, useForm, Watch } from "react-hook-form";
 
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -11,10 +11,37 @@ import {
   isBasicInputField,
 } from "@/features/renderer/field-control";
 import { buildFormResponseSchema } from "@/lib/validations/form-response";
+import { getHiddenFieldIds } from "@/lib/validations/condition-engine";
 import type { FormField, FormSchema } from "@/lib/validations/form-schema";
 
 function readString(value: unknown): string {
   return typeof value === "string" ? value : "";
+}
+
+/**
+ * Resolver de react-hook-form que valida solo los campos visibles según las
+ * reglas condicionales y los valores actuales. Se evalúa en cada validación
+ * porque la visibilidad depende de los datos del formulario.
+ */
+function conditionalResolver(schema: FormSchema) {
+  return (data: unknown, ctx: unknown, opts: unknown) => {
+    const values = data as Record<string, unknown>;
+    const hidden = getHiddenFieldIds(schema.rules, values);
+    const visibleSchema = {
+      ...schema,
+      pages: schema.pages.map((page) => ({
+        ...page,
+        fields: page.fields.filter((field) => !hidden.has(field.id)),
+      })),
+    };
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    return zodResolver(buildFormResponseSchema(visibleSchema) as any)(
+      data,
+      ctx,
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      opts as any,
+    );
+  };
 }
 
 export type FormRendererProps = {
@@ -34,6 +61,10 @@ export type FormRendererProps = {
 
 /**
  * Renderiza un FormSchema como formulario interactivo con validacion.
+ *
+ * Las reglas condicionales (`schema.rules`) se evalúan con los valores
+ * actuales: los campos ocultos no se renderizan, no se validan y no se
+ * envían al guardar.
  */
 export function FormRenderer({
   schema,
@@ -56,7 +87,6 @@ export function FormRenderer({
         (p): p is NonNullable<typeof p> => Boolean(p),
       );
 
-  const zodSchema = buildFormResponseSchema(schema);
   const {
     register,
     control,
@@ -66,18 +96,31 @@ export function FormRenderer({
     formState: { errors, isSubmitting },
   } = useForm<Record<string, unknown>>({
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    resolver: zodResolver(zodSchema as any),
+    resolver: conditionalResolver(schema) as any,
     defaultValues: buildDefaultValues(schema),
     mode: "onBlur",
   });
 
+  const [values, setValues] = useState<Record<string, unknown>>(
+    buildDefaultValues(schema),
+  );
+
+  // Campos ocultos según las reglas condicionales y los valores actuales.
+  const hiddenFieldIds = getHiddenFieldIds(schema.rules, values);
+
   const [submitted, setSubmitted] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
 
-  async function handleValid(values: Record<string, unknown>) {
+  async function handleValid(allValues: Record<string, unknown>) {
     setSubmitError(null);
     try {
-      await onSubmit?.(values);
+      // Los campos ocultos por reglas condicionales nunca se envían.
+      const visibleValues = Object.fromEntries(
+        Object.entries(allValues).filter(
+          ([key]) => !hiddenFieldIds.has(key),
+        ),
+      );
+      await onSubmit?.(visibleValues);
       setSubmitted(true);
     } catch (error) {
       setSubmitError(
@@ -108,6 +151,7 @@ export function FormRenderer({
     const page = schema.pages[safePageIndex];
     const fieldIds = page.fields
       .filter((field) => field.type !== "heading" && field.type !== "info" && field.type !== "divider")
+      .filter((field) => !hiddenFieldIds.has(field.id))
       .map((field) => field.id);
     const valid = await trigger(fieldIds);
     if (valid) {
@@ -142,6 +186,15 @@ export function FormRenderer({
       onSubmit={handleSubmit(handleValid, handleInvalid)}
       noValidate
     >
+      <Watch
+        control={control}
+        render={(nextValues) => {
+          if (JSON.stringify(nextValues) !== JSON.stringify(values)) {
+            setValues(nextValues);
+          }
+          return null;
+        }}
+      />
       <div className="flex flex-col gap-1">
         <h2 className="text-2xl font-semibold tracking-tight">{schema.title}</h2>
         {schema.description ? (
@@ -166,15 +219,18 @@ export function FormRenderer({
           ) : null}
 
           <div className="flex flex-col gap-4">
-            {page.fields.map((field) => (
-              <FieldBlock
-                key={field.id}
-                field={field}
-                register={register}
-                control={control}
-                error={errors[field.id]?.message as string | undefined}
-              />
-            ))}
+            {page.fields.map((field) => {
+              if (hiddenFieldIds.has(field.id)) return null;
+              return (
+                <FieldBlock
+                  key={field.id}
+                  field={field}
+                  register={register}
+                  control={control}
+                  error={errors[field.id]?.message as string | undefined}
+                />
+              );
+            })}
           </div>
         </section>
       ))}
