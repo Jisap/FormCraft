@@ -23,10 +23,11 @@ export function ResponsesFilters({ forms, initial }: ResponsesFiltersProps) {
   const [versionId, setVersionId] = useState(initial.versionId ?? "");
   const [from, setFrom] = useState(initial.from ?? "");
   const [to, setTo] = useState(initial.to ?? "");
+  const [search, setSearch] = useState(initial.search ?? "");
 
   const selectedForm = forms.find((form) => form.id === formId);
   const versions = selectedForm?.versions ?? [];
-  const hasFilters = Boolean(formId || versionId || from || to);
+  const hasFilters = Boolean(formId || versionId || from || to || search);
 
   function handleFormChange(value: string) {
     setFormId(value);
@@ -41,6 +42,7 @@ export function ResponsesFilters({ forms, initial }: ResponsesFiltersProps) {
     if (versionId) params.set("versionId", versionId);
     if (from) params.set("from", from);
     if (to) params.set("to", to);
+    if (search) params.set("search", search);
 
     const query = params.toString();
     router.push(query ? `/responses?${query}` : "/responses");
@@ -51,6 +53,7 @@ export function ResponsesFilters({ forms, initial }: ResponsesFiltersProps) {
     setVersionId("");
     setFrom("");
     setTo("");
+    setSearch("");
     router.push("/responses");
   }
 
@@ -115,6 +118,18 @@ export function ResponsesFilters({ forms, initial }: ResponsesFiltersProps) {
             value={to}
             min={from || undefined}
             onChange={(event) => setTo(event.target.value)}
+            className={selectClassName}
+          />
+        </div>
+
+        <div className="flex flex-col gap-1.5 xl:col-span-2">
+          <Label htmlFor="response-search">Buscar en respuestas</Label>
+          <input
+            id="response-search"
+            type="text"
+            placeholder="Contenido de las respuestas"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
             className={selectClassName}
           />
         </div>

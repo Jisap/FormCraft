@@ -1,11 +1,16 @@
 "use server";
 
+import { headers } from "next/headers";
+
 import { Prisma } from "@/generated/prisma/client";
+import { rateLimit } from "@/lib/rate-limit";
 import { prisma } from "@/lib/prisma";
 import { buildFormResponseSchema } from "@/lib/validations/form-response";
 import { formSchema } from "@/lib/validations/form-schema";
 
 const MAX_PAYLOAD_BYTES = 256_000;
+const SUBMIT_RATE_LIMIT = 10; // peticiones por ventana
+const SUBMIT_RATE_WINDOW_MS = 60_000; // 1 minuto
 
 export type SubmitFormResponseResult =
   | { ok: true }
@@ -15,6 +20,8 @@ const UNAVAILABLE_ERROR =
   "Este formulario no está disponible. Puede que ya no esté publicado.";
 const INVALID_ERROR = "Revisa las respuestas e inténtalo de nuevo.";
 const GENERIC_ERROR = "No se pudo enviar el formulario. Inténtalo más tarde.";
+const RATE_LIMIT_ERROR =
+  "Demasiados intentos. Espera un momento y vuelve a intentarlo.";
 
 /**
  * Guarda una respuesta pública contra la versión publicada actual.
@@ -42,6 +49,19 @@ export async function submitFormResponse(
     Array.isArray(answers)
   ) {
     return { ok: false, error: INVALID_ERROR };
+  }
+
+  // Rate limiting por IP para proteger el formulario público de envíos masivos.
+  const headersList = await headers();
+  const forwardedFor = headersList.get("x-forwarded-for");
+  const ip = forwardedFor?.split(",")[0]?.trim() || "anonymous";
+  const limited = rateLimit({
+    key: `form:submit:${ip}`,
+    limit: SUBMIT_RATE_LIMIT,
+    windowMs: SUBMIT_RATE_WINDOW_MS,
+  });
+  if (!limited.allowed) {
+    return { ok: false, error: RATE_LIMIT_ERROR };
   }
 
   try {

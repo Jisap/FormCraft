@@ -41,29 +41,33 @@ export async function getFormsForUser(userId: string): Promise<FormSummary[]> {
 }
 
 export async function getDashboardData(userId: string): Promise<DashboardData> {
-  const [forms, published, drafts, responses, recentForms] = await Promise.all([
-    prisma.form.count({ where: { ownerId: userId } }),
-    prisma.form.count({ where: { ownerId: userId, status: "PUBLISHED" } }),
-    prisma.form.count({ where: { ownerId: userId, status: "DRAFT" } }),
-    prisma.formResponse.count({ where: { form: { ownerId: userId } } }),
-    prisma.form.findMany({
-      where: { ownerId: userId },
-      orderBy: { updatedAt: "desc" },
-      take: 5,
-      select: {
-        id: true,
-        title: true,
-        description: true,
-        slug: true,
-        status: true,
-        updatedAt: true,
-        _count: { select: { responses: true } },
-      },
-    }),
-  ]);
+  const [forms, published, drafts, responses, visits, recentForms] =
+    await Promise.all([
+      prisma.form.count({ where: { ownerId: userId } }),
+      prisma.form.count({ where: { ownerId: userId, status: "PUBLISHED" } }),
+      prisma.form.count({ where: { ownerId: userId, status: "DRAFT" } }),
+      prisma.formResponse.count({ where: { form: { ownerId: userId } } }),
+      prisma.formVisit.count({ where: { form: { ownerId: userId } } }),
+      prisma.form.findMany({
+        where: { ownerId: userId },
+        orderBy: { updatedAt: "desc" },
+        take: 5,
+        select: {
+          id: true,
+          title: true,
+          description: true,
+          slug: true,
+          status: true,
+          updatedAt: true,
+          _count: { select: { responses: true } },
+        },
+      }),
+    ]);
+
+  const conversion = visits > 0 ? Math.round((responses / visits) * 10000) / 100 : 0;
 
   return {
-    totals: { forms, published, drafts, responses },
+    totals: { forms, published, drafts, responses, visits, conversion },
     recentForms: recentForms.map(toFormSummary),
   };
 }

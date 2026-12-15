@@ -20,6 +20,8 @@ export type DashboardData = {
     published: number;
     drafts: number;
     responses: number;
+    visits: number;
+    conversion: number;
   };
   recentForms: FormSummary[];
 };
