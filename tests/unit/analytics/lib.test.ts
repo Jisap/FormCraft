@@ -1,3 +1,5 @@
+import type { FormVisit } from "@/generated/prisma/client";
+
 import { describe, expect, it, vi } from "vitest";
 
 import { isDuplicateVisit, trackVisit, visitCookieName } from "@/features/analytics/lib";
@@ -30,7 +32,9 @@ describe("analytics lib", () => {
   it("trackVisit creates a FormVisit and returns its id", async () => {
     const { prisma } = await import("@/lib/prisma");
     // `select: { id: true }` => Prisma devuelve solo el id.
-    vi.mocked(prisma.formVisit.create).mockResolvedValue({ id: "visit_1" });
+    vi.mocked(prisma.formVisit.create).mockResolvedValue(
+      { id: "visit_1" } as unknown as FormVisit,
+    );
 
     const result = await trackVisit({
       formId: "form_1",
@@ -51,7 +55,9 @@ describe("analytics lib", () => {
 
   it("trackVisit stores null metadata and null formVersionId when omitted", async () => {
     const { prisma } = await import("@/lib/prisma");
-    vi.mocked(prisma.formVisit.create).mockResolvedValue({ id: "visit_2" });
+    vi.mocked(prisma.formVisit.create).mockResolvedValue(
+      { id: "visit_2" } as unknown as FormVisit,
+    );
 
     await trackVisit({ formId: "form_1" });
 

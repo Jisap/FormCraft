@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
+  Activity,
   ArrowRight,
   FileText,
   Inbox,
   PenLine,
   Send,
+  TrendingUp,
 } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
@@ -54,6 +56,18 @@ const STAT_CARDS = [
     icon: Inbox,
     description: "Recibidas en total",
   },
+  {
+    key: "visits" as const,
+    label: "Visitas",
+    icon: Activity,
+    description: "A la URL pública",
+  },
+  {
+    key: "conversion" as const,
+    label: "Conversión",
+    icon: TrendingUp,
+    description: "Respuestas sobre visitas",
+  },
 ];
 
 export default async function DashboardPage() {
@@ -92,7 +106,9 @@ export default async function DashboardPage() {
               <CardHeader>
                 <CardDescription>{stat.label}</CardDescription>
                 <CardTitle className="text-3xl tabular-nums">
-                  {data.totals[stat.key]}
+                  {stat.key === "conversion"
+                    ? `${data.totals[stat.key]}%`
+                    : data.totals[stat.key]}
                 </CardTitle>
               </CardHeader>
               <CardContent className="flex items-center gap-2 text-xs text-muted-foreground">
