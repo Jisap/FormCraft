@@ -10,6 +10,8 @@ export type ResponseFilters = {
   from?: string;
   /** Fecha final inclusive en formato `YYYY-MM-DD` (UTC). */
   to?: string;
+  /** Término de texto buscado dentro del contenido de las respuestas. */
+  search?: string;
 };
 
 export type ResponsesSearch = ResponseFilters & {
@@ -21,6 +23,7 @@ export type ResponseWhere = {
   formId?: string;
   formVersionId?: string;
   submittedAt?: { gte?: Date; lte?: Date };
+  answers?: { string_contains?: string };
 };
 
 type RawSearchParams = Record<string, string | string[] | undefined>;
@@ -69,11 +72,14 @@ export function parseResponsesSearch(
     versionId: readId(params.versionId),
     from,
     to,
+    search: readParam(params.search),
   };
 }
 
 export function hasActiveResponseFilters(filters: ResponseFilters): boolean {
-  return Boolean(filters.formId || filters.versionId || filters.from || filters.to);
+  return Boolean(
+    filters.formId || filters.versionId || filters.from || filters.to || filters.search,
+  );
 }
 
 /**
@@ -118,6 +124,10 @@ export function buildResponseWhere(
     where.submittedAt = range;
   }
 
+  if (filters.search) {
+    where.answers = { string_contains: filters.search };
+  }
+
   return where;
 }
 
@@ -132,6 +142,7 @@ export function buildResponsesHref(
   if (merged.versionId) params.set("versionId", merged.versionId);
   if (merged.from) params.set("from", merged.from);
   if (merged.to) params.set("to", merged.to);
+  if (merged.search) params.set("search", merged.search);
   if (merged.page && merged.page > 1) params.set("page", String(merged.page));
 
   const query = params.toString();

@@ -3,9 +3,10 @@
 Aplicación web para **diseñar, personalizar, publicar y gestionar formularios
 dinámicos** mediante un constructor visual. Proyecto personal / portfolio.
 
-> Estado: **Fase 5 — Respuestas** completada (listado, detalle, filtros y CSV).
-> La recepción y persistencia pública ya estaban cerradas. Fases 0–4 también
-> están completas; el siguiente bloque es la lógica condicional (Fase 6).
+> Estado: **Fase 7 — Analítica y acabado** completada (visitas, conversión,
+> gráficos, rate limiting y búsqueda por contenido de respuestas).
+> Fases 0–6 también están completas (dashboard, constructor, renderer,
+> publicación, respuestas y lógica condicional).
 
 ## Stack
 

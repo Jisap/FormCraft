@@ -1,7 +1,7 @@
 ﻿# Memoria de sesión
 
 **Fecha:** 2026-12-14 (cierre de sesión)
-**Estado del proyecto:** Fase 6 completada (lógica condicional); Fase 7 pendiente (visitas y conversión)
+**Estado del proyecto:** Fase 7 completada (analítica y acabado)
 **Directorio:** `D:\React-Utilidades\next16-formcraft`
 
 Este archivo es la memoria de continuidad. Antes de retomar, leer también
@@ -11,7 +11,7 @@ Este archivo es la memoria de continuidad. Antes de retomar, leer también
 
 ## 1. Qué está hecho
 
-Todo lo de Fases 0–5 y la Fase 6 completa (lógica condicional).
+Todo lo de Fases 0–6 y la Fase 7 completa (analítica y acabado).
 
 La sesión previa (Fase 5) se entregó en 8 slices, cada uno con commit y push:
 
@@ -88,16 +88,28 @@ anti-spam del formulario público.
 
 ## 4. Siguiente paso
 
-La Fase 6 está completa. Le sigue la Fase 7 (analítica y acabado):
+La Fase 7 está completa. Se entregó en 8 slices, cada uno con commit y push en
+la rama `feat/fase-7-analitica-y-acabado`:
 
-1. **Visitas y conversión:** contar visitas a la URL pública (`/f/slug`),
-   evitar contar recargas como usuarios únicos, conversión =
-   respuestas válidas / visitas × 100.
-2. Gráficos básicos (recharts) en el dashboard y estadísticas por formulario.
-3. Protección anti-spam/rate limiting en el formulario público.
-4. Búsqueda por contenido de respuestas.
+1. `feat: analytics visit tracking with duplicate-visit guard` — lib de
+   analítica que registra visitas en `FormVisit` y evita contar recargas como
+   usuarios únicos (cookie por formulario).
+2. `feat: track public form visits in /f/[slug]` — el formulario público
+   registra una visita al cargarse.
+3. `feat: conversion stats per form (visits vs responses)` — consultas de
+   visitas, respuestas y tasa de conversión por formulario.
+4. `feat: visits and conversion stat cards on dashboard` — tarjetas "Visitas"
+   y "Conversión" en el panel principal.
+5. `feat: per-form statistics page with visits chart` —
+   `/forms/[formId]/stats` con gráfico de visitas por día (Recharts).
+6. `feat: reusable analytics chart and stat-card components` — componentes
+   reutilizables `LineChartVisits` y `StatCard` con accesibilidad básica.
+7. `feat: rate limiting for public form submissions` — rate limiting por IP en
+   el envío de respuestas del formulario público.
+8. `docs: close phase 7` — búsqueda por contenido de respuestas, documentación
+   y verificación final.
 
-Después: acabado general y documentación.
+Después: acabado general, documentación pendiente y despliegue.
 
 ## 5. Archivos clave
 

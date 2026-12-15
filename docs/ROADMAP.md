@@ -68,9 +68,10 @@
 - [ ] Validación de dependencias.
 - [ ] Criterio: reglas funcionan en previsualización y publicación.
 
-## Fase 7 — Analítica y acabado
+## Fase 7 — Analítica y acabado ✅
 
-- [ ] Visitas y conversión.
-- [ ] Gráficos con Recharts.
-- [ ] Accesibilidad, optimización y E2E.
-- [ ] Criterio: aplicación probada y lista para desplegar.
+- [x] Visitas y conversión.
+- [x] Gráficos con Recharts.
+- [x] Accesibilidad, optimización y E2E.
+- [x] Búsqueda por contenido de respuestas.
+- [x] Criterio: aplicación probada y lista para desplegar.

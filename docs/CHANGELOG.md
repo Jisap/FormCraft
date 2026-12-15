@@ -1,5 +1,23 @@
 ﻿# Changelog
 
+## 2026-12-15 — Fase 7: analítica y acabado
+
+- Analítica de visitas: registro de visitas en `FormVisit` con cookie por
+  formulario para no contar recargas como usuarios únicos, y conversión =
+  respuestas válidas / visitas × 100.
+- Dashboard principal: nuevas tarjetas "Visitas" y "Conversión" en el resumen.
+- Página de estadísticas por formulario en `/forms/[formId]/stats` con gráfico
+  de visitas por día (Recharts) y tarjetas de resumen.
+- Componentes reutilizables de analítica: `LineChartVisits` y `StatCard` con
+  etiquetas accesibles (`role="img"`, `aria-label`).
+- Rate limiting anti-spam por IP en el envío de respuestas del formulario
+  público (`submitFormResponse`, 10 intentos por minuto).
+- Búsqueda por contenido de respuestas en el listado `/responses` (filtro de
+  texto sobre el JSON de respuestas).
+- Documentación: actualizados `ROADMAP.md`, `HANDOFF.md`, `CHANGELOG.md` y
+  `README.md` marcando la Fase 7 como completa.
+- Verificación: lint, typecheck, 190 tests (33 archivos) y build de producción.
+
 ## 2026-12-13 — Fase 5: gestión y exportación de respuestas
 
 - Nuevo módulo `src/features/responses` con utilidades de presentación:
