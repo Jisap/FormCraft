@@ -1,6 +1,12 @@
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 
 import { getPublishedFormBySlug } from "@/features/publication/queries";
+import {
+  isDuplicateVisit,
+  trackVisit,
+  visitCookieName,
+} from "@/features/analytics/lib";
 import { PublicForm } from "./public-form";
 
 export const instant = false;
@@ -21,9 +27,32 @@ export async function generateMetadata({
   };
 }
 
-export default async function PublicFormPage({ params }: PublicFormPageProps) {
+export default async function PublicFormPage({
+  params,
+}: PublicFormPageProps) {
   const { slug } = await params;
   const form = await getPublishedFormBySlug(slug);
+
+  const cookieStore = await cookies();
+  const isDup = isDuplicateVisit(cookieStore, form.id);
+
+  if (!isDup) {
+    // Registra la visita únicamente si no es una recarga reciente del mismo
+    // visitante (la cookie evita contar recargas como usuarios únicos).
+    await trackVisit({
+      formId: form.id,
+      formVersionId: form.publishedVersionId,
+    });
+    try {
+      cookieStore.set(visitCookieName(form.id), "1", {
+        maxAge: 60 * 60,
+        path: "/",
+      });
+    } catch {
+      // Las cookies de lectura/escritura durante el render del servidor pueden
+      // no estar disponibles en todos los entornos; la visita ya se registró.
+    }
+  }
 
   return (
     <main className="flex min-h-dvh flex-col bg-muted/30">

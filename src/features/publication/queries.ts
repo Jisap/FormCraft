@@ -10,6 +10,7 @@ export type PublishedForm = {
   description: string | null;
   slug: string;
   version: number;
+  publishedVersionId: string;
   schema: FormSchema;
 };
 
@@ -34,7 +35,7 @@ export const getPublishedFormBySlug = cache(
         description: true,
         slug: true,
         publishedVersion: {
-          select: { version: true, schema: true },
+          select: { id: true, version: true, schema: true },
         },
       },
     });
@@ -54,6 +55,7 @@ export const getPublishedFormBySlug = cache(
       description: form.description,
       slug: form.slug,
       version: form.publishedVersion.version,
+      publishedVersionId: form.publishedVersion.id,
       schema: parsed.data,
     };
   },
