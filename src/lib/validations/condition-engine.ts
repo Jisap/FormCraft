@@ -1,5 +1,4 @@
 import type {
-  ConditionAction,
   ConditionOperator,
   ConditionRule,
 } from "@/lib/validations/form-schema";
