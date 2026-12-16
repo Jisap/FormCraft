@@ -107,7 +107,6 @@ model Form {
   visits           FormVisit[]
 
   @@index([ownerId])
-  @@index([slug])
 }
 
 model FormVersion {

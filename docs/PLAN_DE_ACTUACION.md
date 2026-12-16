@@ -12,7 +12,7 @@ Este documento recoge el plan de mejora técnica y de producto para **FormCraft*
 ## Sesión 1: Saneamiento técnico y base estable
 1. [x] Corregir el warning `Cannot update a component (FormRenderer) while rendering a different component (Watch)` en `FormRenderer`.
 2. [x] Eliminar el warning de lint `ConditionAction` sin usar en `src/lib/validations/condition-engine.ts`.
-3. [ ] Eliminar el índice redundante `@@index([slug])` en `prisma/schema.prisma` (ya cubierto por `@unique`).
+3. [x] Eliminar el índice redundante `@@index([slug])` en `prisma/schema.prisma` (ya cubierto por `@unique`).
 4. [ ] Revisar y resolver el posible conflicto `onDelete: Cascade` (`Form`) vs `onDelete: Restrict` (`FormVersion`) en `FormResponse` dentro de `prisma/schema.prisma`.
 5. [ ] Añadir limpieza de entradas expiradas en `src/lib/rate-limit.ts` para evitar fugas de memoria.
 6. [ ] Optimizar `vitest.config.mts` (evaluar `pool: 'vmThreads'`) para reducir el tiempo de creación de `jsdom`.
