@@ -135,7 +135,7 @@ model FormResponse {
   submittedAt   DateTime @default(now())
 
   form        Form        @relation(fields: [formId], references: [id], onDelete: Cascade)
-  formVersion FormVersion @relation(fields: [formVersionId], references: [id], onDelete: Restrict)
+  formVersion FormVersion @relation(fields: [formVersionId], references: [id], onDelete: Cascade)
 
   @@index([formId, submittedAt])
   @@index([formVersionId])
