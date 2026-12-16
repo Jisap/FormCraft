@@ -2,7 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
-import { Controller, useForm, Watch } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -101,9 +101,7 @@ export function FormRenderer({
     mode: "onBlur",
   });
 
-  const [values, setValues] = useState<Record<string, unknown>>(
-    buildDefaultValues(schema),
-  );
+  const values = useWatch({ control }) as Record<string, unknown>;
 
   // Campos ocultos según las reglas condicionales y los valores actuales.
   const hiddenFieldIds = getHiddenFieldIds(schema.rules, values);
@@ -186,15 +184,6 @@ export function FormRenderer({
       onSubmit={handleSubmit(handleValid, handleInvalid)}
       noValidate
     >
-      <Watch
-        control={control}
-        render={(nextValues) => {
-          if (JSON.stringify(nextValues) !== JSON.stringify(values)) {
-            setValues(nextValues);
-          }
-          return null;
-        }}
-      />
       <div className="flex flex-col gap-1">
         <h2 className="text-2xl font-semibold tracking-tight">{schema.title}</h2>
         {schema.description ? (
