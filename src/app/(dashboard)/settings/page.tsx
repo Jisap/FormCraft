@@ -10,6 +10,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
+import { ProfileForm } from "@/features/auth/components/profile-form";
 import { requireSession } from "@/lib/auth-server";
 
 export const instant = false;
@@ -60,10 +61,7 @@ export default async function SettingsPage() {
             </span>
           </div>
 
-          <p className="text-xs text-muted-foreground">
-            La edición del perfil y las preferencias llegarán en una fase
-            posterior.
-          </p>
+          <ProfileForm initialName={user.name} email={user.email} />
         </CardContent>
       </Card>
     </div>

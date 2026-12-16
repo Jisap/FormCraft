@@ -17,7 +17,7 @@ Este documento recoge el plan de mejora técnica y de producto para **FormCraft*
 5. [x] Añadir limpieza de entradas expiradas en `src/lib/rate-limit.ts` para evitar fugas de memoria.
 6. [x] Optimizar `vitest.config.mts` (evaluar `pool: 'vmThreads'`) para reducir el tiempo de creación de `jsdom`.
 7. [x] Verificar suite completa (`npm run typecheck`, `npm run lint`, `npm test`) y documentar estado base.
-8. [ ] Revisar y completar la página de Ajustes (`src/app/(dashboard)/settings/page.tsx`) con edición básica de perfil.
+8. [x] Revisar y completar la página de Ajustes (`src/app/(dashboard)/settings/page.tsx`) con edición básica de perfil.
 
 ---
 
