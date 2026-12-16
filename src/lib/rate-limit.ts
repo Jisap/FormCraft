@@ -21,6 +21,17 @@ export type RateLimitResult = {
  * `windowMs` milisegundos. Devuelve si la petición actual está permitida, cuántas
  * quedan y cuándo se reinicia la ventana.
  */
+const CLEANUP_THRESHOLD = 1000;
+
+function pruneExpired(now: number): void {
+  if (stores.size <= CLEANUP_THRESHOLD) return;
+  for (const [k, v] of stores) {
+    if (now >= v.resetAt) {
+      stores.delete(k);
+    }
+  }
+}
+
 export function rateLimit({
   key,
   limit,
@@ -31,6 +42,7 @@ export function rateLimit({
   windowMs: number;
 }): RateLimitResult {
   const now = Date.now();
+  pruneExpired(now);
 
   let state = stores.get(key);
   if (!state || now >= state.resetAt) {
