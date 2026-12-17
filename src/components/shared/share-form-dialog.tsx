@@ -6,6 +6,8 @@ import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import {
   Dialog,
   DialogContent,
@@ -31,11 +33,27 @@ export function ShareFormDialog({
 }: ShareFormDialogProps) {
   const [tab, setTab] = useState<ShareTab>("link");
   const [copiedLink, setCopiedLink] = useState(false);
+  const [copiedEmbed, setCopiedEmbed] = useState(false);
+  const [embedWidth, setEmbedWidth] = useState("100%");
+  const [embedHeight, setEmbedHeight] = useState("640px");
 
   const publicUrl =
     typeof window !== "undefined"
       ? `${window.location.origin}/f/${slug}`
       : `/f/${slug}`;
+
+  const iframeCode = `<iframe src="${publicUrl}" title="${title.replace(/"/g, "&quot;")}" width="${embedWidth || "100%"}" height="${embedHeight || "640px"}" style="border:0;border-radius:8px;" loading="lazy"></iframe>`;
+
+  async function handleCopyEmbed() {
+    try {
+      await navigator.clipboard.writeText(iframeCode);
+      setCopiedEmbed(true);
+      toast.success("Código iframe copiado al portapapeles.");
+      setTimeout(() => setCopiedEmbed(false), 2000);
+    } catch {
+      toast.error("No se pudo copiar el código.");
+    }
+  }
 
   async function handleCopyLink() {
     try {
@@ -125,9 +143,45 @@ export function ShareFormDialog({
           ) : null}
 
           {tab === "embed" ? (
-            <p className="text-sm text-muted-foreground">
-              Generador de código iframe disponible en el siguiente paso.
-            </p>
+            <div className="flex flex-col gap-3 text-sm">
+              <div className="grid grid-cols-2 gap-3">
+                <div className="grid gap-1">
+                  <Label htmlFor="embed-width">Ancho</Label>
+                  <Input
+                    id="embed-width"
+                    value={embedWidth}
+                    onChange={(e) => setEmbedWidth(e.target.value)}
+                    placeholder="100%"
+                  />
+                </div>
+                <div className="grid gap-1">
+                  <Label htmlFor="embed-height">Alto</Label>
+                  <Input
+                    id="embed-height"
+                    value={embedHeight}
+                    onChange={(e) => setEmbedHeight(e.target.value)}
+                    placeholder="640px"
+                  />
+                </div>
+              </div>
+              <Textarea
+                value={iframeCode}
+                readOnly
+                rows={3}
+                aria-label="Código iframe"
+                className="font-mono text-xs"
+              />
+              <div className="flex justify-end">
+                <Button type="button" size="sm" onClick={handleCopyEmbed}>
+                  {copiedEmbed ? (
+                    <Check className="size-4" />
+                  ) : (
+                    <Copy className="size-4" />
+                  )}
+                  {copiedEmbed ? "Copiado" : "Copiar código"}
+                </Button>
+              </div>
+            </div>
           ) : null}
 
           {tab === "qr" ? (
