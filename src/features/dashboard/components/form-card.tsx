@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Copy, Inbox, MoreHorizontal, Pencil, SquarePen, Trash2 } from "lucide-react";
+import { Copy, Inbox, MoreHorizontal, Pencil, Share2, SquarePen, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
@@ -23,6 +23,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { ShareFormDialog } from "@/components/shared/share-form-dialog";
 import { duplicateForm } from "@/features/dashboard/actions";
 import { DeleteFormDialog } from "@/features/dashboard/components/delete-form-dialog";
 import { RenameFormDialog } from "@/features/dashboard/components/rename-form-dialog";
@@ -38,6 +39,7 @@ export function FormCard({ form }: FormCardProps) {
   const router = useRouter();
   const [renameOpen, setRenameOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
   const [duplicating, setDuplicating] = useState(false);
   const status = FORM_STATUS_META[form.status];
 
@@ -89,6 +91,12 @@ export function FormCard({ form }: FormCardProps) {
                   Editar
                 </Link>
               </DropdownMenuItem>
+              {form.status === "PUBLISHED" ? (
+                <DropdownMenuItem onSelect={() => setShareOpen(true)}>
+                  <Share2 className="size-4" />
+                  Compartir
+                </DropdownMenuItem>
+              ) : null}
               <DropdownMenuItem asChild>
                 <Link href={`/responses?formId=${encodeURIComponent(form.id)}`}>
                   <Inbox className="size-4" />
@@ -146,6 +154,12 @@ export function FormCard({ form }: FormCardProps) {
         formTitle={form.title}
         open={deleteOpen}
         onOpenChange={setDeleteOpen}
+      />
+      <ShareFormDialog
+        slug={form.slug}
+        title={form.title}
+        open={shareOpen}
+        onOpenChange={setShareOpen}
       />
     </Card>
   );

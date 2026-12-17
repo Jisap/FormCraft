@@ -22,7 +22,7 @@ Este documento recoge el plan de mejora técnica y de producto para **FormCraft*
 ---
 
 ## Sesión 2: Visibilidad, distribución y plantillas (Fase 1)
-1. [ ] Diseñar componente/modal "Compartir y Embeber" accesible al publicar un formulario y desde la tarjeta del dashboard.
+1. [x] Diseñar componente/modal "Compartir y Embeber" accesible al publicar un formulario y desde la tarjeta del dashboard.
 2. [ ] Añadir copia rápida del enlace público (`/f/[slug]`) con feedback visual.
 3. [ ] Añadir generador de código `<iframe>` listo para copiar (con opciones básicas de alto/ancho).
 4. [ ] Añadir generación y descarga de código QR (SVG/PNG) del enlace público.

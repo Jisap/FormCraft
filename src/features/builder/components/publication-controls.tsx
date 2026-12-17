@@ -2,7 +2,9 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ExternalLink, Globe, Loader2 } from "lucide-react";
+import { ExternalLink, Globe, Loader2, Share2 } from "lucide-react";
+
+import { ShareFormDialog } from "@/components/shared/share-form-dialog";
 
 import {
   AlertDialog,
@@ -41,6 +43,7 @@ export function PublicationControls({
   onUnpublish,
 }: PublicationControlsProps) {
   const [intent, setIntent] = useState<"publish" | "unpublish" | null>(null);
+  const [shareOpen, setShareOpen] = useState(false);
   const published = status === "PUBLISHED";
   const publicPath = `/f/${slug}`;
 
@@ -53,15 +56,31 @@ export function PublicationControls({
   return (
     <div className="flex items-center gap-1.5">
       {published ? (
-        <Button size="sm" variant="outline" asChild>
-          <Link href={publicPath} target="_blank" rel="noreferrer">
-            <ExternalLink className="size-4" />
-            Ver público
-            {publishedVersion ? (
-              <Badge variant="outline">v{publishedVersion}</Badge>
-            ) : null}
-          </Link>
-        </Button>
+        <>
+          <Button size="sm" variant="outline" asChild>
+            <Link href={publicPath} target="_blank" rel="noreferrer">
+              <ExternalLink className="size-4" />
+              Ver público
+              {publishedVersion ? (
+                <Badge variant="outline">v{publishedVersion}</Badge>
+              ) : null}
+            </Link>
+          </Button>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => setShareOpen(true)}
+          >
+            <Share2 className="size-4" />
+            Compartir
+          </Button>
+          <ShareFormDialog
+            open={shareOpen}
+            onOpenChange={setShareOpen}
+            slug={slug}
+            title="Formulario publicado"
+          />
+        </>
       ) : null}
 
       <AlertDialog
