@@ -29,7 +29,7 @@ Este documento recoge el plan de mejora técnica y de producto para **FormCraft*
 5. [x] Definir 3–4 plantillas iniciales de formulario (Contacto, Encuesta de satisfacción, Registro a evento).
 6. [x] Integrar selector de plantillas en el flujo de creación de formulario (`create-form-dialog.tsx`).
 7. [x] Añadir tests unitarios para el modal de compartir y selector de plantillas.
-8. [ ] Verificar flujo completo de creación desde plantilla, publicación y copia de embed/QR.
+8. [x] Verificar flujo completo de creación desde plantilla, publicación y copia de embed/QR.
 
 ---
 
