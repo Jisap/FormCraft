@@ -1,9 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { Code2, Link2, QrCode } from "lucide-react";
+import { Check, Code2, Copy, ExternalLink, Link2, QrCode } from "lucide-react";
+import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import {
   Dialog,
   DialogContent,
@@ -28,11 +30,23 @@ export function ShareFormDialog({
   title,
 }: ShareFormDialogProps) {
   const [tab, setTab] = useState<ShareTab>("link");
+  const [copiedLink, setCopiedLink] = useState(false);
 
   const publicUrl =
     typeof window !== "undefined"
       ? `${window.location.origin}/f/${slug}`
       : `/f/${slug}`;
+
+  async function handleCopyLink() {
+    try {
+      await navigator.clipboard.writeText(publicUrl);
+      setCopiedLink(true);
+      toast.success("Enlace copiado al portapapeles.");
+      setTimeout(() => setCopiedLink(false), 2000);
+    } catch {
+      toast.error("No se pudo copiar el enlace.");
+    }
+  }
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -83,13 +97,30 @@ export function ShareFormDialog({
 
         <div className="min-h-32 py-1">
           {tab === "link" ? (
-            <div className="flex flex-col gap-2 text-sm">
+            <div className="flex flex-col gap-3 text-sm">
               <p className="text-muted-foreground">
-                Enlace público del formulario:
+                Comparte este enlace directo para que cualquier persona pueda
+                responder el formulario:
               </p>
-              <code className="rounded-md border bg-muted px-3 py-2 text-xs break-all">
-                {publicUrl}
-              </code>
+              <div className="flex items-center gap-2">
+                <Input value={publicUrl} readOnly aria-label="Enlace público" />
+                <Button type="button" size="sm" onClick={handleCopyLink}>
+                  {copiedLink ? (
+                    <Check className="size-4" />
+                  ) : (
+                    <Copy className="size-4" />
+                  )}
+                  {copiedLink ? "Copiado" : "Copiar"}
+                </Button>
+              </div>
+              <div>
+                <Button type="button" variant="outline" size="sm" asChild>
+                  <a href={`/f/${slug}`} target="_blank" rel="noreferrer">
+                    <ExternalLink className="size-4" />
+                    Abrir en nueva pestaña
+                  </a>
+                </Button>
+              </div>
             </div>
           ) : null}
 
