@@ -13,6 +13,7 @@ import {
   updateDraftSchemaDetails,
   updateDraftSchemaTitle,
 } from "./lib";
+import { getFormTemplate } from "./templates";
 import {
   createFormInputSchema,
   formIdInputSchema,
@@ -49,7 +50,9 @@ export async function createForm(
 
   const { user } = await requireSession();
   const title = parsed.data.title;
-  const draftSchema = buildDefaultFormSchema(title);
+  const draftSchema = parsed.data.templateId
+    ? getFormTemplate(parsed.data.templateId).buildSchema(title)
+    : buildDefaultFormSchema(title);
 
   for (let attempt = 0; attempt < 5; attempt += 1) {
     try {

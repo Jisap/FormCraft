@@ -8,6 +8,7 @@ export const createFormInputSchema = z.object({
     .trim()
     .min(1, "El título es obligatorio.")
     .max(120, "El título no puede superar los 120 caracteres."),
+  templateId: z.enum(["blank", "contact", "feedback", "event"]).optional(),
 });
 
 export const renameFormInputSchema = createFormInputSchema.extend({

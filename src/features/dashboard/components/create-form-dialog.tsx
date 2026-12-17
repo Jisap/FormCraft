@@ -19,18 +19,23 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { createForm } from "@/features/dashboard/actions";
 import { MAX_FORM_TITLE_LENGTH } from "@/features/dashboard/lib";
+import {
+  FORM_TEMPLATES,
+  type FormTemplateId,
+} from "@/features/dashboard/templates";
 
 export function CreateFormDialog() {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [title, setTitle] = useState("");
+  const [templateId, setTemplateId] = useState<FormTemplateId>("blank");
   const [pending, setPending] = useState(false);
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setPending(true);
 
-    const result = await createForm({ title });
+    const result = await createForm({ title, templateId });
 
     if (!result.ok) {
       toast.error(result.error);
@@ -40,6 +45,7 @@ export function CreateFormDialog() {
 
     toast.success("Formulario creado.");
     setTitle("");
+    setTemplateId("blank");
     setOpen(false);
     setPending(false);
     router.refresh();
@@ -75,6 +81,35 @@ export function CreateFormDialog() {
               required
               disabled={pending}
             />
+          </div>
+
+          <div className="flex flex-col gap-2">
+            <Label>Plantilla inicial</Label>
+            <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Plantilla inicial">
+              {FORM_TEMPLATES.map((tpl) => {
+                const selected = templateId === tpl.id;
+                return (
+                  <button
+                    key={tpl.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={selected}
+                    disabled={pending}
+                    onClick={() => setTemplateId(tpl.id)}
+                    className={`flex flex-col items-start gap-0.5 rounded-lg border p-2.5 text-left text-xs transition-colors ${
+                      selected
+                        ? "border-primary bg-primary/5"
+                        : "hover:bg-muted/50"
+                    }`}
+                  >
+                    <span className="font-medium text-foreground">{tpl.name}</span>
+                    <span className="line-clamp-2 text-muted-foreground">
+                      {tpl.description}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
           <DialogFooter>
