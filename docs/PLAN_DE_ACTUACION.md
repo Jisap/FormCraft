@@ -26,7 +26,7 @@ Este documento recoge el plan de mejora técnica y de producto para **FormCraft*
 2. [x] Añadir copia rápida del enlace público (`/f/[slug]`) con feedback visual.
 3. [x] Añadir generador de código `<iframe>` listo para copiar (con opciones básicas de alto/ancho).
 4. [x] Añadir generación y descarga de código QR (SVG/PNG) del enlace público.
-5. [ ] Definir 3–4 plantillas iniciales de formulario (Contacto, Encuesta de satisfacción, Registro a evento).
+5. [x] Definir 3–4 plantillas iniciales de formulario (Contacto, Encuesta de satisfacción, Registro a evento).
 6. [ ] Integrar selector de plantillas en el flujo de creación de formulario (`create-form-dialog.tsx`).
 7. [ ] Añadir tests unitarios para el modal de compartir y selector de plantillas.
 8. [ ] Verificar flujo completo de creación desde plantilla, publicación y copia de embed/QR.
