@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
-import { Check, Code2, Copy, ExternalLink, Link2, QrCode } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Check, Code2, Copy, Download, ExternalLink, Link2, QrCode } from "lucide-react";
+import QRCode from "qrcode";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -36,11 +37,54 @@ export function ShareFormDialog({
   const [copiedEmbed, setCopiedEmbed] = useState(false);
   const [embedWidth, setEmbedWidth] = useState("100%");
   const [embedHeight, setEmbedHeight] = useState("640px");
+  const [qrPngUrl, setQrPngUrl] = useState<string>("");
+  const [qrSvg, setQrSvg] = useState<string>("");
 
   const publicUrl =
     typeof window !== "undefined"
       ? `${window.location.origin}/f/${slug}`
       : `/f/${slug}`;
+
+  useEffect(() => {
+    if (!open || tab !== "qr") return;
+    let cancelled = false;
+
+    Promise.all([
+      QRCode.toDataURL(publicUrl, { width: 256, margin: 2 }),
+      QRCode.toString(publicUrl, { type: "svg", width: 256, margin: 2 }),
+    ])
+      .then(([png, svg]) => {
+        if (cancelled) return;
+        setQrPngUrl(png);
+        setQrSvg(svg);
+      })
+      .catch(() => {
+        if (!cancelled) toast.error("No se pudo generar el código QR.");
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [open, tab, publicUrl]);
+
+  function handleDownloadPng() {
+    if (!qrPngUrl) return;
+    const a = document.createElement("a");
+    a.href = qrPngUrl;
+    a.download = `${slug}-qr.png`;
+    a.click();
+  }
+
+  function handleDownloadSvg() {
+    if (!qrSvg) return;
+    const blob = new Blob([qrSvg], { type: "image/svg+xml;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${slug}-qr.svg`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
 
   const iframeCode = `<iframe src="${publicUrl}" title="${title.replace(/"/g, "&quot;")}" width="${embedWidth || "100%"}" height="${embedHeight || "640px"}" style="border:0;border-radius:8px;" loading="lazy"></iframe>`;
 
@@ -185,9 +229,41 @@ export function ShareFormDialog({
           ) : null}
 
           {tab === "qr" ? (
-            <p className="text-sm text-muted-foreground">
-              Generador de código QR disponible en los siguientes pasos.
-            </p>
+            <div className="flex flex-col items-center gap-3 text-sm">
+              {qrPngUrl ? (
+                <img
+                  src={qrPngUrl}
+                  alt={`Código QR para ${title}`}
+                  className="size-44 rounded-lg border bg-white p-2"
+                />
+              ) : (
+                <div className="flex size-44 items-center justify-center rounded-lg border bg-muted text-xs text-muted-foreground">
+                  Generando QR...
+                </div>
+              )}
+              <div className="flex gap-2">
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  onClick={handleDownloadPng}
+                  disabled={!qrPngUrl}
+                >
+                  <Download className="size-4" />
+                  Descargar PNG
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  onClick={handleDownloadSvg}
+                  disabled={!qrSvg}
+                >
+                  <Download className="size-4" />
+                  Descargar SVG
+                </Button>
+              </div>
+            </div>
           ) : null}
         </div>
       </DialogContent>
