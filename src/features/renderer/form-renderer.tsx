@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
@@ -190,6 +190,15 @@ export function FormRenderer({
           <p className="text-muted-foreground">{schema.description}</p>
         ) : null}
       </div>
+
+      {paginated && schema.pages.length > 1 ? (
+        <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted" aria-hidden="true">
+          <div
+            className="h-full rounded-full bg-primary transition-all duration-300"
+            style={{ width: `${((safePageIndex + 1) / schema.pages.length) * 100}%` }}
+          />
+        </div>
+      ) : null}
 
       {pages.map((page, pageIndex) => (
         <section
