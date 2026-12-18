@@ -54,8 +54,8 @@ export function DashboardNav({ orientation = "vertical" }: DashboardNavProps) {
               "flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
               orientation === "horizontal" && "shrink-0",
               isActive
-                ? "bg-secondary text-secondary-foreground"
-                : "text-muted-foreground hover:bg-muted hover:text-foreground",
+                ? "bg-primary/10 text-primary"
+                : "text-muted-foreground hover:bg-muted/80 hover:text-foreground",
             )}
           >
             <Icon className="size-4" />
