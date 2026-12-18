@@ -59,7 +59,7 @@ export function FormCard({ form }: FormCardProps) {
   }
 
   return (
-    <Card className="h-full">
+    <Card className="h-full transition-all hover:border-primary/40 hover:shadow-sm">
       <CardHeader>
         <CardTitle className="truncate text-base">
           <Link
