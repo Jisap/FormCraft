@@ -2,6 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
+import { CheckCircle2 } from "lucide-react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 
 import { Button } from "@/components/ui/button";
@@ -166,10 +167,15 @@ export function FormRenderer({
       <div
         role="status"
         aria-live="polite"
-        className="flex flex-col gap-2 rounded-lg border bg-card p-6 text-center"
+        className="flex flex-col items-center gap-3 rounded-xl border bg-card p-8 text-center"
       >
+        <span className="flex size-12 items-center justify-center rounded-full bg-primary/10 text-primary">
+          <CheckCircle2 className="size-6" />
+        </span>
         <h2 className="text-xl font-semibold">{schema.title}</h2>
-        <p className="text-muted-foreground">{schema.settings.successMessage}</p>
+        <p className="max-w-md text-muted-foreground">
+          {schema.settings.successMessage}
+        </p>
       </div>
     );
   }
