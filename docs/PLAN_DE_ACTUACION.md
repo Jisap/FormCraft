@@ -38,7 +38,7 @@ Este documento recoge el plan de mejora técnica y de producto para **FormCraft*
 2. [x] Añadir exportación de respuestas en formato **JSON** en `/api/forms/[formId]/responses/export`.
 3. [x] Añadir exportación de respuestas en formato **Excel (`.xlsx`)**.
 4. [x] Añadir botón para **exportar el esquema del formulario en JSON** desde el editor/dashboard.
-5. [ ] Añadir opción para **importar un formulario desde JSON** al crear uno nuevo.
+5. [x] Añadir opción para **importar un formulario desde JSON** al crear uno nuevo.
 6. [ ] Diseñar generador de código **HTML estático** básico a partir del esquema del formulario.
 7. [ ] Diseñar generador de código **React (`react-hook-form` + `zod`)** a partir del esquema del formulario.
 8. [ ] Añadir tests para las nuevas exportaciones (JSON, XLSX, esquema y código).

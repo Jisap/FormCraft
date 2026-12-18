@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { Prisma } from "@/generated/prisma/client";
 import { requireSession } from "@/lib/auth-server";
 import { prisma } from "@/lib/prisma";
+import { formSchema } from "@/lib/validations/form-schema";
 
 import {
   buildDefaultFormSchema,
@@ -50,9 +51,20 @@ export async function createForm(
 
   const { user } = await requireSession();
   const title = parsed.data.title;
-  const draftSchema = parsed.data.templateId
+  let draftSchema = parsed.data.templateId
     ? getFormTemplate(parsed.data.templateId).buildSchema(title)
     : buildDefaultFormSchema(title);
+
+  if (parsed.data.importedSchema !== undefined) {
+    const imported = formSchema.safeParse(parsed.data.importedSchema);
+    if (!imported.success) {
+      return {
+        ok: false,
+        error: "El archivo JSON no tiene un esquema de formulario válido.",
+      };
+    }
+    draftSchema = { ...imported.data, title };
+  }
 
   for (let attempt = 0; attempt < 5; attempt += 1) {
     try {

@@ -29,13 +29,41 @@ export function CreateFormDialog() {
   const [open, setOpen] = useState(false);
   const [title, setTitle] = useState("");
   const [templateId, setTemplateId] = useState<FormTemplateId>("blank");
+  const [importedSchema, setImportedSchema] = useState<unknown>(undefined);
+  const [importedName, setImportedName] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+
+  async function handleFileChange(event: React.ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    if (!file) {
+      setImportedSchema(undefined);
+      setImportedName(null);
+      return;
+    }
+    try {
+      const text = await file.text();
+      const parsed = JSON.parse(text) as { title?: unknown };
+      setImportedSchema(parsed);
+      setImportedName(file.name);
+      if (!title.trim() && typeof parsed.title === "string" && parsed.title.trim()) {
+        setTitle(parsed.title.trim().slice(0, MAX_FORM_TITLE_LENGTH));
+      }
+    } catch {
+      toast.error("El archivo seleccionado no es un JSON válido.");
+      setImportedSchema(undefined);
+      setImportedName(null);
+    }
+  }
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setPending(true);
 
-    const result = await createForm({ title, templateId });
+    const result = await createForm({
+      title,
+      templateId,
+      importedSchema,
+    });
 
     if (!result.ok) {
       toast.error(result.error);
@@ -46,6 +74,8 @@ export function CreateFormDialog() {
     toast.success("Formulario creado.");
     setTitle("");
     setTemplateId("blank");
+    setImportedSchema(undefined);
+    setImportedName(null);
     setOpen(false);
     setPending(false);
     router.refresh();
@@ -110,6 +140,22 @@ export function CreateFormDialog() {
                 );
               })}
             </div>
+          </div>
+
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="import-form-json">O importar esquema (.json)</Label>
+            <Input
+              id="import-form-json"
+              type="file"
+              accept=".json,application/json"
+              onChange={handleFileChange}
+              disabled={pending}
+            />
+            {importedName ? (
+              <p className="text-xs text-muted-foreground">
+                Esquema cargado: <span className="font-medium">{importedName}</span>
+              </p>
+            ) : null}
           </div>
 
           <DialogFooter>
