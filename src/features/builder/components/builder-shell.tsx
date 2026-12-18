@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, Check, Loader2, Pencil, Plus, Redo2, Undo2 } from "lucide-react";
+import { ArrowLeft, Check, Download, Loader2, Pencil, Plus, Redo2, Undo2 } from "lucide-react";
 import {
   DndContext,
   KeyboardSensor,
@@ -449,6 +449,26 @@ function BuilderEditor({ form }: BuilderShellProps) {
             {fieldCount} campo{fieldCount === 1 ? "" : "s"}
           </Badge>
           <PreviewFormDialog schema={schema} />
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            title="Descargar esquema del formulario en JSON"
+            onClick={() => {
+              const blob = new Blob([JSON.stringify(schema, null, 2)], {
+                type: "application/json;charset=utf-8",
+              });
+              const url = URL.createObjectURL(blob);
+              const a = document.createElement("a");
+              a.href = url;
+              a.download = `${form.slug}-schema.json`;
+              a.click();
+              URL.revokeObjectURL(url);
+            }}
+          >
+            <Download className="size-4" />
+            JSON
+          </Button>
           <PublicationControls
             status={form.status}
             slug={form.slug}
