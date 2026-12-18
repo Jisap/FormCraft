@@ -41,7 +41,7 @@ Este documento recoge el plan de mejora técnica y de producto para **FormCraft*
 5. [x] Añadir opción para **importar un formulario desde JSON** al crear uno nuevo.
 6. [x] Diseñar generador de código **HTML estático** básico a partir del esquema del formulario.
 7. [x] Diseñar generador de código **React (`react-hook-form` + `zod`)** a partir del esquema del formulario.
-8. [ ] Añadir tests para las nuevas exportaciones (JSON, XLSX, esquema y código).
+8. [x] Añadir tests para las nuevas exportaciones (JSON, XLSX, esquema y código).
 
 ---
 
