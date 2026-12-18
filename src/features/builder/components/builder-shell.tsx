@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
@@ -370,7 +370,7 @@ function BuilderEditor({ form }: BuilderShellProps) {
 
   return (
     <div className="flex flex-col gap-4">
-      <header className="flex flex-col gap-3 rounded-xl border bg-card px-4 py-4 sm:flex-row sm:items-start sm:justify-between">
+      <header className="flex flex-col gap-3 rounded-xl border bg-card/95 px-5 py-4 shadow-xs backdrop-blur-sm sm:flex-row sm:items-center sm:justify-between">
         <div className="flex min-w-0 items-start gap-3">
           <Button variant="ghost" size="icon-sm" asChild className="mt-0.5 shrink-0">
             <Link href="/forms" aria-label="Volver a formularios">
