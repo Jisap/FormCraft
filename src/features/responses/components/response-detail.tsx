@@ -1,7 +1,8 @@
 import Link from "next/link";
-import { AlertTriangle } from "lucide-react";
+import { AlertTriangle, Download } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -31,6 +32,14 @@ export function ResponseDetailView({ response }: ResponseDetailViewProps) {
   return (
     <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_300px]">
       <div className="flex flex-col gap-4">
+        <div className="flex justify-end">
+          <Button variant="outline" size="sm" asChild>
+            <a href={`/api/forms/${response.form.id}/responses/export`}>
+              <Download className="size-4" />
+              Exportar respuestas del formulario (CSV)
+            </a>
+          </Button>
+        </div>
         {!response.schema ? (
           <Card>
             <CardHeader>

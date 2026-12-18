@@ -58,6 +58,11 @@ export default async function ResponsesPage({
                   Exportar CSV
                 </Link>
               </Button>
+            ) : hasAnyResponses ? (
+              <Button variant="outline" disabled title="Filtra por un formulario para exportar">
+                <Download className="size-4" />
+                Exportar (elige formulario)
+              </Button>
             ) : null}
             <Button variant="outline" asChild>
               <Link href="/forms">Ir a formularios</Link>
