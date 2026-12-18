@@ -65,6 +65,12 @@ export default async function ResponsesPage({
                     JSON
                   </Link>
                 </Button>
+                <Button variant="outline" asChild>
+                  <Link href={`${exportHref}${exportHref.includes("?") ? "&" : "?"}format=xlsx`}>
+                    <Download className="size-4" />
+                    XLSX
+                  </Link>
+                </Button>
               </>
             ) : hasAnyResponses ? (
               <Button variant="outline" disabled title="Filtra por un formulario para exportar">

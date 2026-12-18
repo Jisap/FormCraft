@@ -1,3 +1,5 @@
+import * as XLSX from "xlsx";
+
 import {
   buildResponseExportFileName,
   parseResponsesSearch,
@@ -11,8 +13,8 @@ type ExportRouteContext = {
 };
 
 /**
- * Descarga CSV de las respuestas de un formulario. Solo el propietario puede
- * exportar; el formulario y la versión se resuelven en el servidor.
+ * Descarga CSV, JSON o XLSX de las respuestas de un formulario. Solo el
+ * propietario puede exportar; el formulario y la versión se resuelven en el servidor.
  */
 export async function GET(
   request: Request,
@@ -44,6 +46,42 @@ export async function GET(
       headers: {
         "Content-Type": "application/json; charset=utf-8",
         "Content-Disposition": `attachment; filename="${fileName.replace(/\.csv$/, ".json")}"`,
+        "Cache-Control": "no-store",
+      },
+    });
+  }
+
+  if (format === "xlsx") {
+    const flatRows = data.rows.map((row) => {
+      const answers =
+        row.answers && typeof row.answers === "object" && !Array.isArray(row.answers)
+          ? (row.answers as Record<string, unknown>)
+          : {};
+      return {
+        id: row.id,
+        version: row.version,
+        submittedAt:
+          row.submittedAt instanceof Date
+            ? row.submittedAt.toISOString()
+            : String(row.submittedAt),
+        ...Object.fromEntries(
+          Object.entries(answers).map(([k, v]) => [
+            k,
+            Array.isArray(v) ? v.join(", ") : v == null ? "" : String(v),
+          ]),
+        ),
+      };
+    });
+    const worksheet = XLSX.utils.json_to_sheet(flatRows);
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, worksheet, "Respuestas");
+    const buffer = XLSX.write(workbook, { type: "buffer", bookType: "xlsx" }) as Buffer;
+
+    return new Response(new Uint8Array(buffer), {
+      headers: {
+        "Content-Type":
+          "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        "Content-Disposition": `attachment; filename="${fileName.replace(/\.csv$/, ".xlsx")}"`,
         "Cache-Control": "no-store",
       },
     });
