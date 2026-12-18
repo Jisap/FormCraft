@@ -35,7 +35,7 @@ Este documento recoge el plan de mejora técnica y de producto para **FormCraft*
 
 ## Sesión 3: Exportación de datos y formularios (Fase 2)
 1. [x] Mejorar visibilidad del botón de exportación en la vista de respuestas y detalle.
-2. [ ] Añadir exportación de respuestas en formato **JSON** en `/api/forms/[formId]/responses/export`.
+2. [x] Añadir exportación de respuestas en formato **JSON** en `/api/forms/[formId]/responses/export`.
 3. [ ] Añadir exportación de respuestas en formato **Excel (`.xlsx`)**.
 4. [ ] Añadir botón para **exportar el esquema del formulario en JSON** desde el editor/dashboard.
 5. [ ] Añadir opción para **importar un formulario desde JSON** al crear uno nuevo.

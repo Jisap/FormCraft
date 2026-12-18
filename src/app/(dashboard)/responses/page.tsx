@@ -52,12 +52,20 @@ export default async function ResponsesPage({
         actions={
           <>
             {exportHref ? (
-              <Button asChild>
-                <Link href={exportHref}>
-                  <Download className="size-4" />
-                  Exportar CSV
-                </Link>
-              </Button>
+              <>
+                <Button asChild>
+                  <Link href={exportHref}>
+                    <Download className="size-4" />
+                    Exportar CSV
+                  </Link>
+                </Button>
+                <Button variant="outline" asChild>
+                  <Link href={`${exportHref}${exportHref.includes("?") ? "&" : "?"}format=json`}>
+                    <Download className="size-4" />
+                    JSON
+                  </Link>
+                </Button>
+              </>
             ) : hasAnyResponses ? (
               <Button variant="outline" disabled title="Filtra por un formulario para exportar">
                 <Download className="size-4" />

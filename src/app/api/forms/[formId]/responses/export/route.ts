@@ -36,8 +36,20 @@ export async function GET(
     return new Response("Formulario no encontrado", { status: 404 });
   }
 
-  const csv = buildResponsesCsv(data.rows);
+  const format = url.searchParams.get("format");
   const fileName = buildResponseExportFileName(data.form.slug);
+
+  if (format === "json") {
+    return new Response(JSON.stringify(data.rows, null, 2), {
+      headers: {
+        "Content-Type": "application/json; charset=utf-8",
+        "Content-Disposition": `attachment; filename="${fileName.replace(/\.csv$/, ".json")}"`,
+        "Cache-Control": "no-store",
+      },
+    });
+  }
+
+  const csv = buildResponsesCsv(data.rows);
 
   return new Response(`\uFEFF${csv}`, {
     headers: {
