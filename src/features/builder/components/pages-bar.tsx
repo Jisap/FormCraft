@@ -55,7 +55,7 @@ export function PagesBar() {
   const activePage = pages[activeIndex] ?? pages[0];
 
   return (
-    <div className="flex flex-wrap items-center gap-1 rounded-xl border bg-card px-3 py-2">
+    <div className="flex flex-wrap items-center gap-1 rounded-xl border bg-card px-3 py-2 shadow-xs">
       <span className="mr-1 hidden text-xs font-medium uppercase tracking-wide text-muted-foreground sm:inline">
         Páginas
       </span>

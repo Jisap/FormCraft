@@ -47,7 +47,7 @@ export function UserMenu({ name, email }: UserMenuProps) {
           className="h-auto w-full justify-start gap-2 px-2 py-2"
           disabled={pending}
         >
-          <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-secondary">
+          <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary/12 text-primary ring-1 ring-primary/15">
             <UserRound className="size-4" />
           </span>
           <span className="min-w-0 flex-1 text-left">

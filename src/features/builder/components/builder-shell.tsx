@@ -54,7 +54,7 @@ type BuilderShellProps = {
 type SaveState = "idle" | "dirty" | "saving" | "saved" | "error" | "conflict";
 
 const PANEL_CLASS =
-  "flex min-h-[320px] flex-col rounded-xl border bg-card text-card-foreground";
+  "flex min-h-[320px] flex-col rounded-xl border bg-card text-card-foreground shadow-xs";
 
 const AUTOSAVE_DELAY_MS = 1200;
 
@@ -79,7 +79,7 @@ function CatalogFieldButton({
       style={
         transform ? { transform: CSS.Translate.toString(transform) } : undefined
       }
-      className={`flex cursor-grab items-start justify-between gap-3 rounded-lg border bg-background px-3 py-2 text-left transition-colors hover:bg-muted/50 active:cursor-grabbing ${
+      className={`flex cursor-grab items-start justify-between gap-3 rounded-lg border bg-background px-3 py-2 text-left transition-all hover:border-primary/30 hover:bg-primary/5 active:cursor-grabbing ${
         isDragging ? "opacity-50" : ""
       }`}
       {...listeners}
@@ -91,7 +91,7 @@ function CatalogFieldButton({
           {item.description}
         </span>
       </span>
-      <Plus className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+      <Plus className="mt-0.5 size-4 shrink-0 text-primary/70" />
     </button>
   );
 }
@@ -370,7 +370,7 @@ function BuilderEditor({ form }: BuilderShellProps) {
 
   return (
     <div className="flex flex-col gap-4">
-      <header className="flex flex-col gap-3 rounded-xl border bg-card/95 px-5 py-4 shadow-xs backdrop-blur-sm sm:flex-row sm:items-center sm:justify-between">
+      <header className="flex flex-col gap-3 rounded-xl border bg-card/95 px-5 py-4 surface-glow backdrop-blur-sm sm:flex-row sm:items-center sm:justify-between">
         <div className="flex min-w-0 items-start gap-3">
           <Button variant="ghost" size="icon-sm" asChild className="mt-0.5 shrink-0">
             <Link href="/forms" aria-label="Volver a formularios">
@@ -542,10 +542,13 @@ function BuilderEditor({ form }: BuilderShellProps) {
             {fields.length === 0 ? (
               <div
                 className={`flex flex-1 items-center justify-center rounded-lg border border-dashed p-8 text-center transition-colors ${
-                  isOver ? "border-primary bg-primary/5" : ""
+                  isOver ? "border-primary bg-primary/5" : "border-border/80"
                 }`}
               >
-                <div>
+                <div className="flex flex-col items-center gap-2">
+                  <span className="flex size-11 items-center justify-center rounded-2xl bg-primary/10 text-primary ring-1 ring-primary/15">
+                    <Plus className="size-5" />
+                  </span>
                   <p className="font-medium">Empieza añadiendo un campo</p>
                   <p className="mt-1 text-sm text-muted-foreground">
                     Haz clic en un tipo del panel izquierdo o arrástralo hasta aquí.

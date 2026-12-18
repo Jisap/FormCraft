@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
+import { Sparkles } from "lucide-react";
 
 import { getPublishedFormBySlug } from "@/features/publication/queries";
 import {
@@ -55,12 +56,19 @@ export default async function PublicFormPage({
   }
 
   return (
-    <main className="flex min-h-dvh flex-col bg-muted/30">
+    <main className="flex min-h-dvh flex-col bg-hero">
       <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col px-4 py-8 sm:px-6 sm:py-14">
-        <div className="rounded-2xl border border-t-4 border-t-primary bg-card p-6 text-card-foreground shadow-sm sm:p-8">
+        <div className="mb-6 flex items-center justify-center gap-2 text-sm font-medium text-muted-foreground">
+          <span className="flex size-7 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-sm shadow-primary/25">
+            <Sparkles className="size-3.5" />
+          </span>
+          FormCraft
+        </div>
+        <div className="animate-enter rounded-2xl border border-t-4 border-t-primary bg-card p-6 text-card-foreground surface-glow sm:p-9">
           <PublicForm slug={form.slug} schema={form.schema} />
         </div>
-        <p className="mt-6 text-center text-xs text-muted-foreground">
+        <p className="mt-6 flex items-center justify-center gap-1.5 text-center text-xs text-muted-foreground">
+          <span className="size-1.5 rounded-full bg-success" />
           v{form.version} · Creado con FormCraft
         </p>
       </div>

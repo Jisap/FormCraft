@@ -59,8 +59,8 @@ export function FormCard({ form }: FormCardProps) {
   }
 
   return (
-    <Card className="h-full transition-all hover:border-primary/40 hover:shadow-sm">
-      <CardHeader>
+    <Card className="card-hover h-full gap-3 hover:ring-primary/30">
+      <CardHeader className="flex flex-row items-start justify-between gap-2">
         <CardTitle className="truncate text-base">
           <Link
             href={`/editor/${form.id}`}
@@ -125,7 +125,7 @@ export function FormCard({ form }: FormCardProps) {
         </CardAction>
       </CardHeader>
 
-      <CardContent className="mt-auto flex flex-col gap-3">
+      <CardContent className="mt-auto flex flex-col gap-3 pt-1">
         <div className="flex items-center justify-between gap-2">
           <Badge variant={status.variant}>{status.label}</Badge>
           <span className="truncate text-xs text-muted-foreground">

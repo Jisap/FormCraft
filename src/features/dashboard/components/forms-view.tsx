@@ -33,9 +33,11 @@ export function FormsView({ forms }: FormsViewProps) {
 
   if (forms.length === 0) {
     return (
-      <Card>
+      <Card className="surface-glow">
         <CardContent className="flex flex-col items-center gap-4 py-14 text-center">
-          <FileText className="size-10 text-muted-foreground" />
+          <span className="flex size-14 items-center justify-center rounded-2xl bg-primary/10 text-primary ring-1 ring-primary/15">
+            <FileText className="size-7" />
+          </span>
           <div className="flex flex-col gap-1">
             <p className="text-lg font-medium">Aún no tienes formularios</p>
             <p className="text-sm text-muted-foreground">
@@ -65,9 +67,11 @@ export function FormsView({ forms }: FormsViewProps) {
       </div>
 
       {filteredForms.length === 0 ? (
-        <Card>
+        <Card className="surface-glow">
           <CardContent className="flex flex-col items-center gap-3 py-10 text-center">
-            <Search className="size-8 text-muted-foreground" />
+            <span className="flex size-12 items-center justify-center rounded-2xl bg-muted text-muted-foreground">
+              <Search className="size-6" />
+            </span>
             <p className="text-sm text-muted-foreground">
               No hay formularios que coincidan con “{query.trim()}”.
             </p>

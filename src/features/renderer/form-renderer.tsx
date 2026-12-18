@@ -167,10 +167,10 @@ export function FormRenderer({
       <div
         role="status"
         aria-live="polite"
-        className="flex flex-col items-center gap-3 rounded-xl border bg-card p-8 text-center"
+        className="flex flex-col items-center gap-3 rounded-xl border bg-primary/5 p-8 text-center animate-enter"
       >
-        <span className="flex size-12 items-center justify-center rounded-full bg-primary/10 text-primary">
-          <CheckCircle2 className="size-6" />
+        <span className="flex size-14 items-center justify-center rounded-full bg-primary/12 text-primary ring-1 ring-primary/20">
+          <CheckCircle2 className="size-7" />
         </span>
         <h2 className="text-xl font-semibold">{schema.title}</h2>
         <p className="max-w-md text-muted-foreground">
@@ -190,8 +190,10 @@ export function FormRenderer({
       onSubmit={handleSubmit(handleValid, handleInvalid)}
       noValidate
     >
-      <div className="flex flex-col gap-1">
-        <h2 className="text-2xl font-semibold tracking-tight">{schema.title}</h2>
+      <div className="flex flex-col gap-1.5 border-b pb-5">
+        <h2 className="text-2xl font-semibold tracking-tight text-balance">
+          {schema.title}
+        </h2>
         {schema.description ? (
           <p className="text-muted-foreground">{schema.description}</p>
         ) : null}
@@ -200,7 +202,7 @@ export function FormRenderer({
       {paginated && schema.pages.length > 1 ? (
         <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted" aria-hidden="true">
           <div
-            className="h-full rounded-full bg-primary transition-all duration-300"
+            className="h-full rounded-full bg-gradient-to-r from-primary to-chart-2 transition-all duration-300"
             style={{ width: `${((safePageIndex + 1) / schema.pages.length) * 100}%` }}
           />
         </div>
@@ -215,10 +217,10 @@ export function FormRenderer({
         >
           {schema.pages.length > 1 ? (
             <div className="flex flex-col gap-0.5">
-              <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+              <p className="text-xs font-medium uppercase tracking-wide text-primary">
                 Pagina {showAllPages || paginated ? pageIndex + 1 : schema.pages.findIndex((p) => p.id === page.id) + 1} de {schema.pages.length}
               </p>
-              <h3 className="text-base font-medium">{page.title}</h3>
+              <h3 className="text-base font-semibold">{page.title}</h3>
             </div>
           ) : null}
 

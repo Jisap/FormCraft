@@ -86,9 +86,11 @@ export default async function ResponsesPage({
       />
 
       {!hasAnyResponses ? (
-        <Card>
+        <Card className="surface-glow">
           <CardContent className="flex flex-col items-center gap-4 py-14 text-center">
-            <Inbox className="size-10 text-muted-foreground" />
+            <span className="flex size-14 items-center justify-center rounded-2xl bg-primary/10 text-primary ring-1 ring-primary/15">
+              <Inbox className="size-7" />
+            </span>
             <div className="flex flex-col gap-1">
               <p className="text-lg font-medium">Aún no hay respuestas</p>
               <p className="text-sm text-muted-foreground">
@@ -105,9 +107,11 @@ export default async function ResponsesPage({
           <ResponsesFilters forms={options.forms} initial={search} />
 
           {data.total === 0 ? (
-            <Card>
+            <Card className="surface-glow">
               <CardContent className="flex flex-col items-center gap-3 py-10 text-center">
-                <Search className="size-8 text-muted-foreground" />
+                <span className="flex size-12 items-center justify-center rounded-2xl bg-muted text-muted-foreground">
+                  <Search className="size-6" />
+                </span>
                 <p className="text-sm text-muted-foreground">
                   No hay respuestas que coincidan con los filtros.
                 </p>

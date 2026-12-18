@@ -12,10 +12,12 @@ type DashboardShellProps = {
 
 export function DashboardShell({ user, children }: DashboardShellProps) {
   return (
-    <div className="flex min-h-dvh bg-muted/30">
-      <aside className="sticky top-0 hidden h-dvh w-64 flex-col border-r bg-background md:flex">
+    <div className="flex min-h-dvh bg-app">
+      <aside className="sticky top-0 hidden h-dvh w-64 flex-col border-r border-sidebar-border bg-sidebar md:flex">
         <div className="flex h-16 items-center gap-2 border-b px-5 font-semibold tracking-tight">
-          <Sparkles className="size-5" />
+          <span className="flex size-8 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm shadow-primary/25">
+            <Sparkles className="size-4" />
+          </span>
           FormCraft
         </div>
 
@@ -29,18 +31,20 @@ export function DashboardShell({ user, children }: DashboardShellProps) {
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-10 flex h-14 items-center justify-between border-b bg-background px-4 md:hidden">
+        <header className="sticky top-0 z-10 flex h-14 items-center justify-between border-b bg-sidebar/95 px-4 backdrop-blur-sm md:hidden">
           <Link
             href="/dashboard"
             className="flex items-center gap-2 font-semibold tracking-tight"
           >
-            <Sparkles className="size-5" />
+            <span className="flex size-7 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+              <Sparkles className="size-3.5" />
+            </span>
             FormCraft
           </Link>
           <UserMenu name={user.name} email={user.email} />
         </header>
 
-        <div className="border-b bg-background px-3 py-2 md:hidden">
+        <div className="border-b bg-sidebar/95 px-3 py-2 backdrop-blur-sm md:hidden">
           <DashboardNav orientation="horizontal" />
         </div>
 
@@ -52,8 +56,8 @@ export function DashboardShell({ user, children }: DashboardShellProps) {
 
 export function DashboardShellSkeleton() {
   return (
-    <div className="flex min-h-dvh bg-muted/30">
-      <aside className="hidden w-64 flex-col gap-4 border-r bg-background p-4 md:flex">
+    <div className="flex min-h-dvh bg-app">
+      <aside className="hidden w-64 flex-col gap-4 border-r bg-sidebar p-4 md:flex">
         <Skeleton className="h-6 w-32" />
         <div className="flex flex-col gap-2">
           <Skeleton className="h-9 w-full" />
