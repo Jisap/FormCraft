@@ -34,10 +34,10 @@ export function SortableFieldRow({
   return (
     <li ref={setNodeRef} style={style}>
       <div
-        className={`flex items-start gap-2 rounded-lg border px-2 py-2 transition-colors ${
+        className={`flex items-start gap-2.5 rounded-xl border px-3 py-2.5 transition-all ${
           selected
-            ? "border-primary bg-primary/5 ring-1 ring-primary/20"
-            : "bg-background hover:bg-muted/50"
+            ? "border-primary bg-primary/5 shadow-xs ring-2 ring-primary/15"
+            : "bg-card hover:border-primary/30 hover:bg-muted/30"
         } ${isDragging ? "opacity-60" : ""}`}
         onClick={() => onSelect(field.id)}
       >
