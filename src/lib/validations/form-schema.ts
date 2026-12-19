@@ -83,6 +83,7 @@ export const conditionRuleSchema = z.object({
 export const formSettingsSchema = z.object({
   submitLabel: z.string().min(1).default("Enviar"),
   successMessage: z.string().min(1).default("Respuesta recibida"),
+  redirectUrl: z.string().url().optional().or(z.literal("")),
 });
 
 export const formSchema = z
