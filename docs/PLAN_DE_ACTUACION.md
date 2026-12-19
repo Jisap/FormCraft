@@ -47,7 +47,7 @@ Este documento recoge el plan de mejora técnica y de producto para **FormCraft*
 
 ## Sesión 4: Automatización y cierre del ciclo (Fase 3)
 1. [x] Añadir campos de configuración post-envío en el formulario (mensaje de agradecimiento personalizado y URL de redirección).
-2. [ ] Implementar la lógica de mensaje personalizado / redirección en `public-form.tsx`.
+2. [x] Implementar la lógica de mensaje personalizado / redirección en `public-form.tsx`.
 3. [ ] Añadir modelo/configuración de **Webhooks** por formulario en `prisma/schema.prisma`.
 4. [ ] Crear UI en el editor/ajustes del formulario para configurar URL de webhook y activarlo/desactivarlo.
 5. [ ] Implementar envío `POST` asíncrono al webhook cuando se registra una nueva respuesta.

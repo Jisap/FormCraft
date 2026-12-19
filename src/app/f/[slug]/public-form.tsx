@@ -23,6 +23,10 @@ export function PublicForm({ slug, schema }: PublicFormProps) {
         if (!result.ok) {
           throw new Error(result.error);
         }
+        const redirectUrl = schema.settings.redirectUrl?.trim();
+        if (redirectUrl && typeof window !== "undefined") {
+          window.location.assign(redirectUrl);
+        }
       }}
     />
   );
