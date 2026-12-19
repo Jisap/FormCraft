@@ -97,6 +97,11 @@ model Form {
   draftSchema        Json?
   /// Version publicada actualmente visible en `/f/[slug]`.
   publishedVersionId String?  @unique
+  webhookUrl         String?
+  webhookEnabled     Boolean  @default(false)
+  webhookLastStatus  Int?
+  webhookLastError   String?
+  webhookLastSentAt  DateTime?
   createdAt          DateTime @default(now())
   updatedAt          DateTime @updatedAt
 
