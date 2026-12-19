@@ -32,6 +32,7 @@ import { FieldPropertiesPanel } from "@/features/builder/components/field-proper
 import { PagesBar } from "@/features/builder/components/pages-bar";
 import { PreviewFormDialog } from "@/features/builder/components/preview-form-dialog";
 import { PublicationControls } from "@/features/builder/components/publication-controls";
+import { WebhookDialog } from "@/features/builder/components/webhook-dialog";
 import { SortableFieldRow } from "@/features/builder/components/sortable-field-row";
 import {
   publishForm,
@@ -449,6 +450,7 @@ function BuilderEditor({ form }: BuilderShellProps) {
             {fieldCount} campo{fieldCount === 1 ? "" : "s"}
           </Badge>
           <PreviewFormDialog schema={schema} />
+          <WebhookDialog formId={form.id} />
           <Button
             type="button"
             size="sm"
