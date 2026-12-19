@@ -5,6 +5,7 @@ import { headers } from "next/headers";
 import { Prisma } from "@/generated/prisma/client";
 import { rateLimit } from "@/lib/rate-limit";
 import { dispatchFormWebhook } from "@/features/publication/webhook";
+import { notifyNewResponse } from "@/lib/notifications";
 import { prisma } from "@/lib/prisma";
 import { buildFormResponseSchema } from "@/lib/validations/form-response";
 import { formSchema } from "@/lib/validations/form-schema";
@@ -78,6 +79,8 @@ export async function submitFormResponse(
       },
       select: {
         id: true,
+        title: true,
+        owner: { select: { email: true } },
         publishedVersion: {
           select: { id: true, schema: true },
         },
@@ -119,6 +122,14 @@ export async function submitFormResponse(
         formVersionId: form.publishedVersion.id,
         submittedAt: new Date().toISOString(),
         answers: parsedAnswers.data,
+      });
+    }
+
+    if (form.owner?.email) {
+      void notifyNewResponse({
+        to: form.owner.email,
+        formTitle: form.title,
+        slug,
       });
     }
 
