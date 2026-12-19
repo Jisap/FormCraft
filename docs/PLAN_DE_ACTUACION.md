@@ -50,7 +50,7 @@ Este documento recoge el plan de mejora técnica y de producto para **FormCraft*
 2. [x] Implementar la lógica de mensaje personalizado / redirección en `public-form.tsx`.
 3. [x] Añadir modelo/configuración de **Webhooks** por formulario en `prisma/schema.prisma`.
 4. [x] Crear UI en el editor/ajustes del formulario para configurar URL de webhook y activarlo/desactivarlo.
-5. [ ] Implementar envío `POST` asíncrono al webhook cuando se registra una nueva respuesta.
-6. [ ] Añadir registro/estado básico del último envío de webhook (éxito/error) para depuración del usuario.
+5. [x] Implementar envío `POST` asíncrono al webhook cuando se registra una nueva respuesta.
+6. [x] Añadir registro/estado básico del último envío de webhook (éxito/error) para depuración del usuario.
 7. [ ] Configurar notificación por email al propietario ante nueva respuesta (o preparar proveedor/cola).
 8. [ ] Verificar flujo completo con tests unitarios y prueba manual/E2E.

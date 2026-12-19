@@ -4,6 +4,7 @@ import { headers } from "next/headers";
 
 import { Prisma } from "@/generated/prisma/client";
 import { rateLimit } from "@/lib/rate-limit";
+import { dispatchFormWebhook } from "@/features/publication/webhook";
 import { prisma } from "@/lib/prisma";
 import { buildFormResponseSchema } from "@/lib/validations/form-response";
 import { formSchema } from "@/lib/validations/form-schema";
@@ -80,6 +81,8 @@ export async function submitFormResponse(
         publishedVersion: {
           select: { id: true, schema: true },
         },
+        webhookEnabled: true,
+        webhookUrl: true,
       },
     });
 
@@ -107,6 +110,17 @@ export async function submitFormResponse(
         answers: parsedAnswers.data as Prisma.InputJsonValue,
       },
     });
+
+    if (form.webhookEnabled && form.webhookUrl) {
+      void dispatchFormWebhook(form.id, form.webhookUrl, {
+        event: "form.response.created",
+        formId: form.id,
+        slug,
+        formVersionId: form.publishedVersion.id,
+        submittedAt: new Date().toISOString(),
+        answers: parsedAnswers.data,
+      });
+    }
 
     return { ok: true };
   } catch (error) {
