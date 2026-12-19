@@ -43,8 +43,15 @@ export function EditFormDetailsDialog({
 }: EditFormDetailsDialogProps) {
   const router = useRouter();
   const applyFormDetails = useBuilderStore((state) => state.applyFormDetails);
+  const schema = useBuilderStore((state) => state.schema);
   const [title, setTitle] = useState(currentTitle);
   const [description, setDescription] = useState(currentDescription ?? "");
+  const [successMessage, setSuccessMessage] = useState(
+    schema.settings.successMessage ?? "",
+  );
+  const [redirectUrl, setRedirectUrl] = useState(
+    schema.settings.redirectUrl ?? "",
+  );
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -56,6 +63,8 @@ export function EditFormDetailsDialog({
     if (next) {
       setTitle(currentTitle);
       setDescription(currentDescription ?? "");
+      setSuccessMessage(schema.settings.successMessage ?? "");
+      setRedirectUrl(schema.settings.redirectUrl ?? "");
       setError(null);
     }
 
@@ -81,7 +90,10 @@ export function EditFormDetailsDialog({
 
     // Mantiene el esquema en memoria alineado con lo recién guardado para que
     // el próximo autosave no reescriba el título/descripción antiguos.
-    applyFormDetails(title.trim(), description.trim() || null);
+    applyFormDetails(title.trim(), description.trim() || null, {
+      successMessage: successMessage.trim() || "Respuesta recibida",
+      redirectUrl: redirectUrl.trim() || undefined,
+    });
     onSaved?.(result.data.version);
 
     toast.success("Datos del formulario actualizados.");
@@ -129,6 +141,31 @@ export function EditFormDetailsDialog({
             <p className="text-xs text-muted-foreground">
               {description.length}/{MAX_FORM_DESCRIPTION_LENGTH} caracteres
             </p>
+          </div>
+
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="edit-form-success">Mensaje tras enviar</Label>
+            <Input
+              id="edit-form-success"
+              value={successMessage}
+              onChange={(event) => setSuccessMessage(event.target.value)}
+              placeholder="Respuesta recibida"
+              disabled={pending}
+            />
+          </div>
+
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="edit-form-redirect">
+              URL de redirección (opcional)
+            </Label>
+            <Input
+              id="edit-form-redirect"
+              type="url"
+              value={redirectUrl}
+              onChange={(event) => setRedirectUrl(event.target.value)}
+              placeholder="https://tu-web.com/gracias"
+              disabled={pending}
+            />
           </div>
 
           {error ? (

@@ -65,7 +65,11 @@ export type BuilderStoreActions = {
   updateRule: (ruleId: string, patch: RulePatch) => void;
   selectField: (fieldId: string | null) => void;
   selectPage: (pageId: string) => void;
-  applyFormDetails: (title: string, description: string | null) => void;
+  applyFormDetails: (
+    title: string,
+    description: string | null,
+    settings?: Partial<FormSchema["settings"]>,
+  ) => void;
   undo: () => void;
   redo: () => void;
 };
@@ -250,7 +254,7 @@ export function createBuilderStore(formId: string, initialSchema: FormSchema) {
        * guardarlos desde el diálogo del editor. No añade un paso al historial:
        * el título/descripción del formulario no se deshacen con Ctrl+Z.
        */
-      applyFormDetails(title, description) {
+      applyFormDetails(title, description, settings) {
         const state = get();
         const next = { ...state.schema, title };
         const trimmed = description?.trim();
@@ -259,6 +263,10 @@ export function createBuilderStore(formId: string, initialSchema: FormSchema) {
           next.description = trimmed;
         } else {
           delete next.description;
+        }
+
+        if (settings) {
+          next.settings = { ...state.schema.settings, ...settings };
         }
 
         set({ schema: next, lastEditKey: null, lastEditAt: 0 });
